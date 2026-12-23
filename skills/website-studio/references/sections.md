@@ -26,7 +26,7 @@ sections. If two sections say the same, one goes.
 | `schedule` | programme, timetable | `days: [{ title, items: [{ time, title, who, place, text }] }]` |
 | `faq` | real questions people ask on the phone | `items: [{ q, a }]` |
 | `visit` | address, directions and hours, from `contact` | `photo` |
-| `contact` | all ways to reach them, with or without a form | `form` (below), `hours: false` |
+| `contact` | all ways to reach them, with or without a form. With `visit` on the same page only the form, nothing twice | `form` (below), `hours: false` |
 | `cta` | the next step once more, before the end of the page | buttons |
 | `links` | a list of links: link page, downloads, sources | `items: [{ title, text, to }]` |
 | `logos` | partners and clients who agreed | `items: [{ name, logo, to }]` |

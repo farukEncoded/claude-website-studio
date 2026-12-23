@@ -1,17 +1,113 @@
 {
   "name": "Gelato Lampo",
-  "pages": [],
+  "type": "local",
+  "sample": true,
+  "lang": "en",
+  "look": { "style": "corner", "accent": "#FF7A59" },
+  "notice": { "text": "Sample: Gelato Lampo is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)." },
+  "contact": { "phone": "+44 1632 960177", "whatsapp": "+44 7700 900177", "whatsappText": "Hello Lampo!", "email": "ciao@lampo.example" },
+  "nav": { "button": { "text": "Where is the van?", "to": "#stops" } },
   "photos": {
-    "van.jpg": { "alt": "An ice cream van parked in the sun", "from": "CC0, StockSnap, https://stocksnap.io/photo/ice-cream-BQUJFWRPDT" },
-    "sprinkles.jpg": { "alt": "An ice cream cone with colourful sprinkles", "from": "CC0, StockSnap, https://stocksnap.io/photo/ice-cream-C3JEG6CBJV" },
     "vanilla.jpg": {
-      "alt": "A vanilla cone in front of a pink wall",
+      "alt": "A hand holding up a cone with two scoops in front of a pink wall",
+      "focus": "50% 48%",
       "from": "CC0, rawpixel, https://www.rawpixel.com/image/3286282/free-photo-image-ice-cream-cookie-pink"
     },
-    "strawberry.jpg": { "alt": "Strawberry ice cream in a cup", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5917092/image-public-domain-summer-food" },
-    "three.jpg": {
-      "alt": "Three cones on a marble table around a green plant",
-      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:My_Love_for_Ice_Cream_Knows_No_Bounds_(Unsplash).jpg"
+    "strawberry.jpg": {
+      "alt": "One big scoop of strawberry ice cream on a cone",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5917092/image-public-domain-summer-food"
+    },
+    "van.jpg": {
+      "alt": "A small white and red ice cream van alone under a wide grey sky",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/ice-cream-BQUJFWRPDT"
     }
-  }
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Gelato Lampo: the ice cream van of Little Harbour",
+      "description": "One small van, eight flavours, every afternoon somewhere else in Little Harbour. See the stops of the week or book the van for a party.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "One van, eight flavours, no hurry",
+          "text": "Lampo drives through Little Harbour from April to September. Listen for the bell, pick two, eat before it drips.",
+          "photo": "vanilla.jpg",
+          "button": { "text": "Where is the van?", "to": "#stops" },
+          "button2": { "text": "Book it for a party", "to": "#party" }
+        },
+        {
+          "kind": "schedule",
+          "id": "stops",
+          "nav": "Stops",
+          "title": "Where the bell rings this week",
+          "days": [
+            {
+              "title": "Wednesday",
+              "items": [{ "time": "14:30", "title": "School gate", "place": "Mill Lane" }, { "time": "16:30", "title": "Playground", "place": "Orchard Park" }]
+            },
+            { "title": "Friday", "items": [{ "time": "15:00", "title": "Boatyard", "place": "Workshop Yard" }] },
+            { "title": "Saturday and Sunday", "items": [{ "time": "11:00", "title": "Harbour front, by the crane", "place": "until the tubs are empty" }] }
+          ]
+        },
+        {
+          "kind": "menu",
+          "nav": "Flavours",
+          "title": "What is in the tubs",
+          "groups": [
+            {
+              "title": "Always on board",
+              "items": [
+                { "name": "Vanilla", "text": "With the small black dots" },
+                { "name": "Strawberry", "text": "Fruit from Orchard Farm" },
+                { "name": "Lemon", "tags": "vegan" },
+                { "name": "Dark chocolate", "tags": "vegan" },
+                { "name": "Pistachio", "text": "Not very green, that is how you know" }
+              ]
+            },
+            {
+              "title": "One, two, three",
+              "items": [
+                { "name": "One scoop", "price": "£2.20" },
+                { "name": "Two scoops", "price": "£3.80" },
+                { "name": "Three scoops", "price": "£5.20" },
+                { "name": "Sprinkles", "price": "free", "text": "For everyone, not only for children" }
+              ],
+              "photo": "strawberry.jpg"
+            }
+          ],
+          "note": "Three more flavours change every week. Pistachio contains nuts, and it is one small van: with a serious allergy, please ask first."
+        },
+        {
+          "kind": "story",
+          "title": "It is called lightning. It is not fast.",
+          "text": "Lampo means lightning. The van does forty downhill and has stopped twice this year because somebody waved.\n\nWe make the ice cream in the morning and drive it out in the afternoon. What is left in the evening goes to the neighbours.",
+          "photo": "van.jpg",
+          "side": "left",
+          "tone": "accent"
+        },
+        {
+          "kind": "faq",
+          "title": "Asked at the window",
+          "items": [
+            { "q": "Do you come when it rains?", "a": "Yes. The awning keeps four people dry, and the queue is shorter." },
+            { "q": "Can I pay by card?", "a": "Yes, by card, phone or cash." },
+            { "q": "Is there something for the dog?", "a": "Yes, a small scoop of plain yoghurt ice, on the house." },
+            { "q": "Do you have cones without gluten?", "a": "We have tubs and wooden spoons. The cones are made of wheat." }
+          ]
+        },
+        {
+          "kind": "contact",
+          "id": "party",
+          "nav": "Parties",
+          "title": "The van comes to you",
+          "text": "Birthdays, weddings, the last day of school. From 30 people, two hours at your place from £240, as many scoops as you can eat.",
+          "form": { "fields": ["name", "date", { "name": "place", "label": "Where?" }, "people", "message"], "button": "Ask on WhatsApp" },
+          "hours": false,
+          "tone": "tint"
+        }
+      ]
+    }
+  ],
+  "footer": { "text": "Listen for the bell.", "small": "A made-up ice cream van. Photos: free pictures (CC0) from rawpixel, StockSnap and Wikimedia Commons" }
 }

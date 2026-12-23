@@ -1,17 +1,186 @@
 {
-  "name": "Hotel Marsa",
-  "pages": [],
+  "name": "فندق مرسى",
+  "type": "stay",
+  "sample": true,
+  "lang": "ar",
+  "languages": [
+    "en"
+  ],
+  "look": {
+    "style": "atelier",
+    "accent": "#0F6E7C"
+  },
+  "notice": {
+    "text": "نموذج: فندق مرسى غير حقيقي. أُنشئت هذه الصفحة باستخدام [Website Studio](https://farukencoded.github.io/claude-website-studio/)."
+  },
+  "contact": {
+    "email": "stay@marsa.example",
+    "address": "طريق المرفأ ١\nليتل هاربر"
+  },
+  "nav": {
+    "button": {
+      "text": "اسأل عن موعدك",
+      "to": "#book"
+    }
+  },
   "photos": {
-    "pool.jpg": { "alt": "A pool with palm trees in the evening light", "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-resort-CPFJYMYEQH" },
-    "lounge.jpg": { "alt": "Armchairs in the hotel lounge", "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-lounge-904EAD50B0" },
-    "sign.jpg": { "alt": "A sign that says hotel on a house wall", "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-sign-1FDAA51CC0" },
+    "evening.jpg": {
+      "alt": "نخيل ومظلات تنعكس في المسبح تحت سماء وردية بعد الغروب",
+      "focus": "50% 62%",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Negombo_Beach_resort_pool_(Unsplash).jpg"
+    },
     "sea.jpg": {
-      "alt": "Someone in an infinity pool looks out over the sea",
+      "alt": "شخص يسبح عند حافة المسبح وينظر إلى البحر",
       "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Endless_Water_(Unsplash).jpg"
     },
-    "evening.jpg": {
-      "alt": "Palm trees and the pool under a red evening sky",
-      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Negombo_Beach_resort_pool_(Unsplash).jpg"
+    "pool.jpg": {
+      "alt": "مسبح أزرق طويل بين صفّين من النخيل",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-resort-CPFJYMYEQH"
+    },
+    "lounge.jpg": {
+      "alt": "صالة بإضاءة دافئة، أرائك منخفضة وبار في الخلف",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-lounge-904EAD50B0"
+    },
+    "sign.jpg": {
+      "alt": "لافتة الفندق بحروف برتقالية كبيرة على إطار معدني وخلفها سماء زرقاء",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-sign-1FDAA51CC0"
     }
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "فندق مرسى: أربع عشرة غرفة على المرفأ القديم",
+      "description": "فندق صغير على المرفأ القديم في ليتل هاربر. أربع عشرة غرفة، مسبح مفتوح حتى الغروب، وإفطار حتى الحادية عشرة.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "آخر الضوء يصل إلى المسبح",
+          "text": "فندق صغير من أربع عشرة غرفة على المرفأ القديم. البحر على بُعد دقيقتين سيرًا، والإفطار حتى الحادية عشرة.",
+          "photo": "evening.jpg",
+          "button": {
+            "text": "اسأل عن موعدك",
+            "to": "#book"
+          },
+          "button2": {
+            "text": "الغرف والأسعار",
+            "to": "#rooms"
+          }
+        },
+        {
+          "kind": "menu",
+          "id": "rooms",
+          "nav": "الغرف",
+          "title": "ثلاثة أنواع من الغرف",
+          "text": "السعر لليلة واحدة للغرفة، مع الإفطار.",
+          "items": [
+            {
+              "name": "غرفة الحديقة",
+              "price": "٩٥ يورو",
+              "text": "سرير كبير، باب يفتح على الحديقة، هادئة جدًا"
+            },
+            {
+              "name": "غرفة المرفأ",
+              "price": "١٢٠ يورو",
+              "text": "سرير كبير وشرفة صغيرة تطل على القوارب"
+            },
+            {
+              "name": "غرفة العائلة",
+              "price": "١٦٥ يورو",
+              "text": "غرفتان متصلتان، أربعة أسرّة، حمّام واحد"
+            }
+          ]
+        },
+        {
+          "kind": "story",
+          "title": "الصباح هنا بلا جرس",
+          "text": "لا يوجد موعد للاستيقاظ. الإفطار من السابعة حتى الحادية عشرة، والخبز يأتي من مخبز بيلا في طريق الطاحونة.\n\nمن أراد السباحة قبل القهوة يجد المناشف على المقعد الأول.",
+          "photo": "sea.jpg"
+        },
+        {
+          "kind": "features",
+          "nav": "الإقامة",
+          "title": "ما يشمله السعر",
+          "items": [
+            {
+              "title": "المسبح",
+              "text": "خمسة وعشرون مترًا، من السابعة صباحًا حتى الغروب."
+            },
+            {
+              "title": "موقف السيارات",
+              "text": "خلف الفندق، ومجاني للنزلاء."
+            },
+            {
+              "title": "الدراجات",
+              "text": "ست دراجات أمام الباب. خذ واحدة وأعدها في المساء."
+            }
+          ]
+        },
+        {
+          "kind": "gallery",
+          "title": "حول الفندق",
+          "photos": [
+            {
+              "photo": "pool.jpg",
+              "text": "المسبح عند الظهر"
+            },
+            {
+              "photo": "lounge.jpg",
+              "text": "الصالة في المساء"
+            },
+            {
+              "photo": "sign.jpg",
+              "text": "هكذا تجدنا من البحر"
+            }
+          ]
+        },
+        {
+          "kind": "faq",
+          "title": "قبل الوصول",
+          "items": [
+            {
+              "q": "متى يمكنني الوصول؟",
+              "a": "من الثانية ظهرًا حتى العاشرة مساءً. إذا تأخرت فاكتب لنا، ونترك المفتاح عند البار."
+            },
+            {
+              "q": "هل الأطفال مرحّب بهم؟",
+              "a": "نعم. حتى سن الخامسة ينامون مجانًا في غرفة الوالدين."
+            },
+            {
+              "q": "هل يمكنني إلغاء الحجز؟",
+              "a": "نعم، دون مقابل حتى ثلاثة أيام قبل الوصول."
+            }
+          ]
+        },
+        {
+          "kind": "contact",
+          "id": "book",
+          "nav": "الحجز",
+          "title": "اسأل عن موعدك",
+          "text": "نرد في اليوم نفسه ونحجز الغرفة لك يومين حتى تقرر.",
+          "form": {
+            "fields": [
+              "name",
+              {
+                "name": "from",
+                "type": "date",
+                "label": "من"
+              },
+              {
+                "name": "to",
+                "type": "date",
+                "label": "إلى"
+              },
+              "people",
+              "message"
+            ],
+            "button": "اكتب لنا"
+          }
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "text": "أربع عشرة غرفة على المرفأ القديم.",
+    "small": "فندق غير حقيقي. الصور مجانية (CC0) من StockSnap وWikimedia Commons"
   }
 }

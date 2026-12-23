@@ -8,7 +8,9 @@ import { hasWords, linker, prepare, readSite, sectionIds, siteTexts, tidy, uiWor
 import { applySet, locate, placesOf } from '../skills/website-studio/scripts/lib/revise.mjs';
 import { checkWords, claimNumbers, hasSource, toConfirm } from '../skills/website-studio/scripts/lib/words.mjs';
 import { planTranslation } from '../skills/website-studio/scripts/lib/translate.mjs';
-import { daysText, hoursFrom, photoRows, timeText } from '../skills/website-studio/scripts/lib/render.mjs';
+import { daysText, hoursFrom, photoRows, timeText, twoColumns } from '../skills/website-studio/scripts/lib/render.mjs';
+import { allLooks, getLook, palette, paletteCss } from '../skills/website-studio/scripts/lib/looks.mjs';
+import { contrast, parseHex } from '../skills/website-studio/scripts/lib/colors.mjs';
 import { inline, markdown, plain } from '../skills/website-studio/scripts/lib/text.mjs';
 import { ownWords, pickIdeas } from '../skills/website-studio/scripts/lib/start.mjs';
 import { guessType, skeleton, siteTypes } from '../skills/website-studio/scripts/lib/project.mjs';
@@ -111,11 +113,25 @@ test('numbers are compared by value, not by spelling', () => {
   assert.deepEqual(claimNumbers('Over 5,000 customers and 98% happy'), ['5,000 customers', '98%']); assert.ok(hasSource('5,000 customers', 'about 5000 people')); assert.ok(hasSource('$3.40', 'Baguette 3,40')); assert.ok(!hasSource('98%', '198 people')); assert.ok(!hasSource('4', '4.5 stars'));
 });
 
+test('colours of a look go along with a new accent, but only their own family', () => {
+  const p = (id, accent, own) => palette(getLook(id), accent, own); assert.equal(p('atelier').deep, '#3A1420'); const teal = p('atelier', '#0F6E7C').deep; const [r, g, b] = parseHex(teal); assert.ok(b > r && g > r, `${teal} is a dark teal`); assert.ok(contrast(teal, '#FFFFFF') > 12);
+  assert.equal(p('almanac', '#A63A2B').deep, getLook('almanac').deep, 'green next to ochre was a choice of its own'); assert.equal(p('orbit', '#D9480F').deep, getLook('orbit').deep, 'the colour of the text stays'); assert.equal(p('atelier', '#0F6E7C', { deep: '#222222' }).deep, '#222222');
+  for (const id of Object.keys(allLooks())) for (const a of ['#FFE600', '#B8FF2E', '#7A00FF', '#000000', '#FFFFFF', '#0F6E7C']) { const q = p(id, a); for (const [name, t] of Object.entries(q.tones)) assert.ok(contrast(t.fg, t.bg) >= 4.5 && contrast(t.mu, t.bg) >= 4.4, `${id} ${a} ${name}`); }
+  assert.match(paletteCss(p('nocturne')), /\.t-dark\{[^}]*color-scheme:dark/); assert.match(paletteCss(p('ledger')), /\.t-plain\{[^}]*color-scheme:light/);
+});
+
+test('rows of photos never add up to more than the row, price groups fill two columns', () => {
+  for (const list of [[1.585, 1.679, 1.4545], [1.5, 1.5, 0.67, 1.33, 2.4], [0.667, 0.667, 0.667], [1.777, 1.333, 1.5, 1.501, 0.8, 1.21, 1.99]]) for (const target of [9, 3.1, 1.35]) { const rows = photoRows(list, target); assert.equal(rows.length, list.length); let i = 0; while (i < rows.length) { const row = rows.slice(i, i + rows[i].n); assert.ok(row.reduce((a, x) => a + x.share, 0) <= 1 && row.reduce((a, x) => a + x.share, 0) > 0.999); i += rows[i].n; } }
+  const g = (n) => ({ title: 'x', items: Array.from({ length: n }, () => ({ name: 'a', price: '1' })) }); assert.deepEqual(twoColumns([g(4), g(2), g(3)]).map((x) => x.length), [1, 2]); assert.deepEqual(twoColumns([g(2), g(2), g(6)]).map((x) => x.length), [2, 1]); assert.deepEqual(twoColumns([g(3), g(3), g(3), g(3)]).map((x) => x.length), [2, 2]);
+});
+
 test('a translation keeps what is done and asks only for what changed', () => {
   const s = prepare(everything(), TMP).site; const first = planTranslation(s, 'es'); assert.equal(first.todo.length, first.total); const done = Object.fromEntries(Object.keys(first.file).map((k) => [k, `es ${k}`])); assert.equal(planTranslation(s, 'es', done).todo.length, 0);
   s.pages[0].sections[0].title = 'Something new'; const next = planTranslation(s, 'es', done); assert.deepEqual(next.todo.map((t) => t.text), ['Something new']); assert.equal(next.file.$old['Wake up to the sound of the harbour'], 'es Wake up to the sound of the harbour');
   s.pages[0].sections[0].title = 'Wake up to the sound of the harbour'; assert.equal(planTranslation(s, 'es', next.file).todo.length, 0, 'an old text comes back with its translation');
-  assert.ok([...siteTexts(s).keys()].every(hasWords)); assert.equal(uiWords('pt-BR').known, true); assert.equal(uiWords('sw').known, false); assert.ok(isRtl('ar') && isRtl('he') && !isRtl('en'));
+  assert.ok([...siteTexts(s).keys()].every(hasWords));
+  const form = siteTexts({ name: 'X', pages: [{ slug: 'index', title: 'T', sections: [{ kind: 'contact', form: { fields: ['name', { name: 'day', type: 'date', label: 'Collect on' }, { name: 'size', label: 'Size', options: ['Small', 'Large'] }], button: 'Send it' } }] }] });
+  assert.deepEqual([...form.keys()], ['X', 'T', 'Send it', 'Collect on', 'Size', 'Small', 'Large'], 'names of form fields are not words to translate'); assert.equal(uiWords('pt-BR').known, true); assert.equal(uiWords('sw').known, false); assert.ok(isRtl('ar') && isRtl('he') && !isRtl('en'));
 });
 
 test('every kind of site starts with a skeleton that only lacks words', () => {
@@ -138,7 +154,7 @@ test('facts are read from ordinary text', () => {
 });
 
 test('photos fill their rows exactly', () => {
-  const ratios = [1.5, 0.75, 1, 1.5, 1.78, 0.75, 1.3]; const r = photoRows(ratios, 3.1); assert.equal(r.length, ratios.length); let sum = 0; for (const x of r) sum += x.share; assert.ok(Math.abs(sum - Math.round(sum)) < 1e-9, 'whole rows');
+  const ratios = [1.5, 0.75, 1, 1.5, 1.78, 0.75, 1.3]; const r = photoRows(ratios, 3.1); assert.equal(r.length, ratios.length); let sum = 0; for (const x of r) sum += x.share; assert.ok(Math.round(sum) - sum >= 0 && Math.round(sum) - sum < 1e-3, 'whole rows, rounded down');
 });
 
 test('site.json stays pleasant to read', () => { const t = tidy(everything()); assert.deepEqual(JSON.parse(t), everything()); assert.ok(t.split('\n').every((l) => l.length < 900)); assert.match(t, /\{ "days": "tue", "closed": true \}/); });

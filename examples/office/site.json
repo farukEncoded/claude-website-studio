@@ -1,0 +1,170 @@
+{
+  "name": "Morrow & Pike",
+  "type": "professional",
+  "sample": true,
+  "lang": "en",
+  "look": {
+    "style": "ledger",
+    "accent": "#D7263D"
+  },
+  "notice": {
+    "text": "Sample: Morrow & Pike is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)."
+  },
+  "contact": {
+    "phone": "+44 1632 960111",
+    "email": "books@morrowpike.example",
+    "address": "1 Customs House\nLittle Harbour",
+    "hours": "mon-thu 9:00-17:00, fri 9:00-13:00"
+  },
+  "nav": {
+    "button": {
+      "text": "Ask for a first talk",
+      "to": "#talk"
+    }
+  },
+  "photos": {},
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Morrow & Pike: bookkeeping for cafés, shops and workshops",
+      "description": "Morrow & Pike keep the books for cafés, shops and workshops in Little Harbour. Fixed monthly price, three numbers every month.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "Bookkeeping for people who close at ten",
+          "text": "You run a café, a shop or a workshop. You photograph the receipts, we do the rest, and on the 15th you get three numbers you can work with.",
+          "button": {
+            "text": "Ask for a first talk",
+            "to": "#talk"
+          },
+          "button2": {
+            "text": "What it costs",
+            "to": "#prices"
+          }
+        },
+        {
+          "kind": "features",
+          "id": "work",
+          "nav": "What we do",
+          "title": "What we take off your table",
+          "layout": "rows",
+          "items": [
+            {
+              "title": "Monthly books",
+              "text": "Receipts, bank, card machine and cash, sorted and checked. Questions come once a month, all together."
+            },
+            {
+              "title": "Wages",
+              "text": "For up to 25 people, tips and Sunday shifts included. Pay slips go out on the 28th."
+            },
+            {
+              "title": "The yearly return",
+              "text": "Ready by the end of March. You hear in January what you will have to pay, so there is time to put it aside."
+            },
+            {
+              "title": "Before you sign",
+              "text": "A new lease, an oven on credit, a first employee: one hour with us costs less than a bad contract."
+            }
+          ]
+        },
+        {
+          "kind": "steps",
+          "title": "How a month goes",
+          "items": [
+            {
+              "title": "Until the 5th",
+              "text": "You photograph what is still in the drawer."
+            },
+            {
+              "title": "By the 12th",
+              "text": "We sort, compare it with the bank and ask what we do not understand."
+            },
+            {
+              "title": "On the 15th",
+              "text": "You get one page: what came in, what stayed, what you should put aside."
+            }
+          ]
+        },
+        {
+          "kind": "table",
+          "id": "prices",
+          "nav": "Prices",
+          "title": "One price a month",
+          "columns": [
+            "",
+            "Up to 80 receipts",
+            "Up to 250",
+            "More"
+          ],
+          "rows": [
+            [
+              "Monthly books",
+              "£140",
+              "£260",
+              "by the hour, £55"
+            ],
+            [
+              "Wages, each person",
+              "£14",
+              "£12",
+              "£12"
+            ],
+            [
+              "Yearly return",
+              "£480",
+              "£720",
+              "after a talk"
+            ]
+          ],
+          "note": "Without tax. The first two months can be ended at any time."
+        },
+        {
+          "kind": "story",
+          "title": "Two people and a long table",
+          "text": "Morrow worked in restaurant kitchens for eleven years before learning the books. Pike did the books of a brewery until it closed. They answer the phone themselves.\n\nThey take on two new clients a month, not more, because somebody has to look into the drawer first."
+        },
+        {
+          "kind": "faq",
+          "title": "Before the first talk",
+          "items": [
+            {
+              "q": "My receipts are in a shoebox. Is that a problem?",
+              "a": "No. Bring the box. We charge the first tidy-up by the hour and tell you beforehand how many hours."
+            },
+            {
+              "q": "Which program do I need?",
+              "a": "None. A phone with a camera is enough. If you already use one, we read its files."
+            },
+            {
+              "q": "Do you give legal advice?",
+              "a": "No. We know a lawyer round the corner, and we say when you need one."
+            }
+          ]
+        },
+        {
+          "kind": "contact",
+          "id": "talk",
+          "nav": "Contact",
+          "title": "The first talk costs nothing",
+          "text": "Thirty minutes, at your place or at ours. Bring last month’s bank statement.",
+          "form": {
+            "fields": [
+              "name",
+              {
+                "name": "business",
+                "label": "What do you run?"
+              },
+              "phone",
+              "message"
+            ],
+            "button": "Send by email"
+          }
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "text": "Bookkeeping in the old customs house.",
+    "small": "A made-up office"
+  }
+}

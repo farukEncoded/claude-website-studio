@@ -35,6 +35,7 @@ feeling, never another company's design, logo or pictures.
 - One accent colour, theirs: from the logo, the shop sign, the packaging. `site set <p> accent=#1F6F5C`. Text, buttons and
   lines get readable shades of it by themselves, on every background; you do not have to check contrast by hand.
 - A light accent (yellow, lime) works as a surface and for buttons, and is darkened where it is text. Say so if they wonder.
+- Dark and pale areas of the same colour family go along with a new accent (a wine-red footer turns green with it).
 - `look.paper` and `look.ink` change background and text colour, `look.dark` and `look.tint` the dark and tinted sections.
   Use them only for a real brand reason.
 - `tone` on a section (`plain`, `tint`, `accent`, `dark`) changes the rhythm. One or two coloured sections per page have

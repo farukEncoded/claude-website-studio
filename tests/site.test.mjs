@@ -42,6 +42,31 @@ test('every kind of section, on phone and computer, has no fault', { skip }, asy
   for (const p of built.pages) { const t = html(dir, p.file); assert.ok(!/<(?:script|link|img|iframe)[^>]+(?:src|href)="https?:(?!\/\/[^"]*"[^>]*rel=)/i.test(t.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '')), `${p.file} loads nothing from elsewhere`); assert.ok(!/document\.cookie|localStorage/.test(t)); }
 });
 
+test('on a phone every link of the menu can be reached, however many there are', { skip }, async () => {
+  const part = (i) => ({ kind: 'text', id: `part${i}`, nav: `Part ${i}`, title: `Part ${i}`, text: 'A few words.' }); const base = { version: 1, name: 'Bella', language: 'en', look: { id: 'ledger' }, contact: { phone: '+44 1632 960123' }, sample: true };
+  for (const [name, links, extra] of [['one', 1, {}], ['two', 2, { nav: { button: { text: 'Call us', to: 'phone' } } }], ['four', 4, { nav: { button: { text: 'Call us', to: 'phone' } } }], ['button', 0, { nav: { button: { text: 'Call us', to: 'phone' } } }]]) {
+    const dir = path.join(TMP, `menu-${name}`); fs.mkdirSync(dir); writeSite(dir, { ...base, ...extra, pages: [{ slug: 'index', title: 'Bella', description: 'A page with a few parts to try the menu on a phone.', sections: [{ kind: 'hero', title: 'Bella' }, ...Array.from({ length: links }, (_, i) => part(i + 1))] }] });
+    const built = await buildSite(dir); const s = await serve(built.out);
+    const seen = await withBrowser(async (b) => { const p = await b.page({ width: 390, height: 844, mobile: true }); await p.goto(`${s.url}index.html`); return p.evaluate(() => { const shown = () => [...document.querySelectorAll('.nav-p a')].filter((a) => a.checkVisibility() && a.getBoundingClientRect().right <= innerWidth + 1).map((a) => a.textContent.trim()); const first = shown(); const b = document.querySelector('.nav-b'); if (!b) return { first, then: first }; b.click(); const then = shown(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return { first, then, closed: shown().length === 0 }; }); }); await s.close();
+    for (let i = 1; i <= links; i++) assert.ok(seen.then.includes(`Part ${i}`), `${name}: Part ${i} is there (${JSON.stringify(seen)})`); if (links > 2) assert.deepEqual([seen.first.length, seen.closed], [0, true]); if (!links) assert.deepEqual(seen.then, ['Call us']);
+  }
+});
+
+test('the small page script: pictures open large, forms fill in the message, old news goes away', { skip }, async () => {
+  const dir = path.join(TMP, 'script'); fs.mkdirSync(path.join(dir, 'photos'), { recursive: true }); for (const [n, c] of [['a', [200, 80, 80]], ['b', [80, 200, 80]]]) fs.writeFileSync(path.join(dir, 'photos', `${n}.png`), picture(900, 600, c));
+  const form = (via) => ({ kind: 'contact', id: via, title: 'Order', form: { via, subject: 'Order', fields: ['name', { name: 'size', label: 'Size', options: ['small', 'large'] }, 'message'] } }); const cols = Array.from({ length: 9 }, (_, i) => `Column ${i}`);
+  writeSite(dir, { version: 1, name: 'Bella', language: 'en', look: { id: 'orbit' }, sample: true, notice: { text: 'Closed on 1 May', until: '2020-05-01' }, contact: { whatsapp: '+44 7700 900123', email: 'hello@bella.example' }, photos: { 'a.png': { alt: 'Red' }, 'b.png': { alt: 'Green' } },
+    pages: [{ slug: 'index', title: 'Bella', description: 'A page that tries every small extra of the page script.', sections: [{ kind: 'hero', title: 'Bella' }, { kind: 'gallery', title: 'Pictures', photos: ['a.png', { photo: 'b.png', text: 'The *green* one' }] }, { kind: 'table', id: 'wide', title: 'Wide', columns: cols, rows: [cols] }, { kind: 'table', id: 'small', title: 'Small', columns: ['A', 'B'], rows: [['1', '2']] }, form('whatsapp'), form('email')] }] });
+  const built = await buildSite(dir); assert.deepEqual(built.problems.filter((p) => p.level === 'error'), []); const s = await serve(built.out);
+  const r = await withBrowser(async (b) => { const p = await b.page({ width: 390, height: 844, mobile: true }); await p.goto(`${s.url}index.html`); await p.loadAll(); return p.evaluate(async () => {
+    const q = (x) => document.querySelector(x); const out = { notice: Boolean(q('.note-bar')), wide: q('#wide .scr').classList.contains('over'), small: q('#small .scr').classList.contains('over') };
+    q('.gal a').click(); const box = q('dialog.box'); out.open = box.open; out.alt = box.querySelector('img').alt; box.querySelector('.n').click(); out.next = [box.querySelector('img').alt, box.querySelector('p').textContent]; box.querySelector('.n').click(); out.round = box.querySelector('img').alt; out.names = [...box.querySelectorAll('button')].every((x) => x.getAttribute('aria-label')); box.querySelector('.x').click(); out.closed = !box.open;
+    let sent = null; window.open = (u) => { sent = u; return {}; }; const f = q('#whatsapp form'); f.querySelector('[name=name]').value = 'Åsa & Bo'; f.querySelector('select').value = 'large'; f.querySelector('textarea').value = 'Two loaves, please?'; f.requestSubmit(); out.sent = sent; out.mail = q('#email form').getAttribute('action'); return out;
+  }); }); await s.close();
+  assert.deepEqual([r.notice, r.wide, r.small], [false, true, false]); assert.deepEqual([r.open, r.alt, r.next, r.round, r.names, r.closed], [true, 'Red', ['Green', 'The green one'], 'Red', true, true]);
+  const u = new URL(r.sent); assert.equal(u.origin + u.pathname, 'https://wa.me/447700900123'); assert.equal(u.searchParams.get('text'), 'Order\nName: Åsa & Bo\nSize: large\n\nTwo loaves, please?'); assert.equal(r.mail, 'mailto:hello@bella.example');
+});
+
 test('from a name to a finished site: new, write, photos, review, change, undo, translate, pack', { skip }, async () => {
   const made = await site('new', 'Bella Bakery', '--type', 'local', '--look', 'almanac', '--about', 'a small bakery in Bristol'); assert.equal(made.status, 0, made.all); const dir = made.data.dir; assert.equal(path.dirname(dir), path.join(HOME, 'Websites')); assert.ok(made.data.ask.length && made.data.sections.includes('hero'));
   const early = await site('build', dir); assert.equal(early.status, 2, 'an unwritten site is not called finished'); assert.ok(early.data.problems.some((p) => /not written yet/.test(p.what)));

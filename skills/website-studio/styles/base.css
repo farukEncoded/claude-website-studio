@@ -59,6 +59,8 @@
   .more { display: inline-flex; align-items: center; gap: .45em; min-height: 32px; font-weight: 600; }
 
   /* top of the page */
+  /* --over: what the note bar and the thumb bar take away from the first screen, so its button stays in view */
+  :root { --over: 0px; } body:has(> .note-bar) { --over: 46px; } @media (max-width: 640px) { body:has(> .note-bar) { --over: 70px; } body.has-bar { --over: 60px; } body.has-bar:has(> .note-bar) { --over: 130px; } }
   .note-bar { background: var(--fg); color: var(--bg); text-align: center; padding: 10px var(--gut); font-size: var(--sm); font-weight: 600; }
   .top { background: var(--bg); color: var(--fg); position: relative; z-index: 10; }
   .top-in { width: min(100% - 2 * var(--gut), var(--wide)); margin-inline: auto; min-height: 76px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px clamp(16px, 2.6vw, 34px); padding-block: 10px; }
@@ -73,16 +75,18 @@
   .lang { font-size: var(--sm); }
   @media (max-width: 859px) {
     .js .nav-b { display: inline-flex; }
-    .js .nav-p { display: none; flex-basis: 100%; }
-    .js .nav-b[aria-expanded=true] ~ .nav-p { display: block; }
-    .js .nav-p ul { flex-direction: column; }
-    .js .nav-p li + li { border-top: 1px solid var(--ln); }
-    .js .nav-p a:not(.btn) { width: 100%; min-height: 52px; font-size: 1.125rem; }
-    .js .nav-p .btn { width: 100%; margin-block: 14px; min-height: 52px; }
-    .js .nav-p .lang { flex-direction: row; gap: 0 22px; }
-    .js .nav-p .lang li + li { border: 0; }
-    .js .nav-p .lang a { width: auto; }
+    .js .nav:not(.few) .nav-p { display: none; flex-basis: 100%; }
+    .js .nav:not(.few) .nav-b[aria-expanded=true] ~ .nav-p { display: block; }
+    .js .nav:not(.few) ul { flex-direction: column; }
+    .js .nav:not(.few) li + li { border-top: 1px solid var(--ln); }
+    .js .nav:not(.few) a:not(.btn) { width: 100%; min-height: 52px; font-size: 1.125rem; }
+    .js .nav:not(.few) .nav-p .btn { width: 100%; margin-block: 14px; min-height: 52px; }
+    .js .nav:not(.few) .lang { flex-direction: row; gap: 0 22px; }
+    .js .nav:not(.few) .lang li + li { border: 0; }
+    .js .nav:not(.few) .lang a { width: auto; }
+    .few .nav-p { display: flex; align-items: center; gap: 0 18px; } .few ul { gap: 0 18px; }
   }
+  @media (max-width: 599px) { .few ul + .btn { display: none; } }
   @media (min-width: 860px) { .nav-p { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 clamp(14px, 2.4vw, 32px); } }
 
   /* pictures */
@@ -99,11 +103,12 @@
   .h-banner .in { display: grid; gap: clamp(28px, 4.5vw, 60px); }
   .h-banner .pic img { aspect-ratio: 4 / 3; }
   @media (min-width: 700px) { .h-banner .pic img { aspect-ratio: 21 / 9; } }
-  .h-cover { display: grid; min-height: min(86vh, 820px); padding: 0; overflow: hidden; }
+  .h-cover { display: grid; min-height: min(86vh, 820px); min-height: min(calc(88svh - var(--over)), 820px); position: relative; padding: 0; overflow: hidden; }
   .h-cover > * { grid-area: 1 / 1; }
   .h-cover .in { align-self: end; padding-block: clamp(120px, 24vh, 260px) clamp(36px, 6vw, 80px); position: relative; z-index: 1; }
-  .h-cover .pic img { height: 100%; border-radius: 0; }
-  .h-cover .pic { height: 100%; }
+  /* the picture fills what the words need, it never makes the cover taller than the screen */
+  .h-cover .pic { position: absolute; inset: 0; }
+  .h-cover .pic img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
   /* the veil belongs to the words, not to the photo: whatever the photo shows, the words stay readable */
   .h-cover .in::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: linear-gradient(to top, color-mix(in srgb, var(--bg) 88%, transparent) 0, color-mix(in srgb, var(--bg) max(var(--veil, 60%), 58%), transparent) 45%, color-mix(in srgb, var(--bg) var(--veil, 60%), transparent) calc(100% - clamp(120px, 24vh, 260px)), transparent 100%); }
   .h-cover .pic::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) var(--dim, 24%), transparent); }
@@ -136,7 +141,7 @@
   .s-steps .it::before { content: counter(st); font-family: var(--head); font-weight: var(--hw); font-size: 2.25rem; line-height: 1; color: var(--ac); }
 
   /* price lists */
-  .groups { display: grid; gap: clamp(36px, 5vw, 64px); }
+  .groups, .groups .col { display: grid; gap: clamp(36px, 5vw, 64px); align-content: start; }
   @media (min-width: 860px) { .groups.many { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(40px, 6vw, 88px); } }
   .grp > .h3 { font-size: clamp(1.3rem, 1.2rem + .6vw, 1.65rem); margin-bottom: .9rem; }
   .grp > .pic { margin-bottom: 1.2rem; } .grp > .pic img { aspect-ratio: 16 / 9; }
@@ -193,7 +198,7 @@
   .faq .tx { padding-bottom: 22px; color: var(--mu); }
 
   /* visit and contact */
-  .s-visit .bd, .s-contact .bd { display: grid; gap: clamp(28px, 4vw, 60px); }
+  .s-visit .bd, .s-contact .bd { display: grid; gap: clamp(28px, 4vw, 60px); } .s-contact .bd.two { align-items: start; } .s-contact .bd:not(.two) > form { width: 100%; max-width: 46rem; }
   @media (min-width: 860px) { .s-visit .bd.two, .s-contact .bd.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
   .facts { display: grid; gap: 1.4rem; align-content: start; }
   .facts dt { font-size: var(--sm); font-weight: 600; color: var(--mu); }
@@ -267,13 +272,16 @@
   .cd { border: var(--bw) solid var(--ln); border-radius: min(var(--r), 14px); background: var(--sf); overflow: hidden; }
   .cd header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-bottom: 1px solid var(--ln); font-weight: 600; font-size: var(--sm); }
   [dir=rtl] .cd header { padding: 8px 18px 8px 8px; }
+  .nb { white-space: nowrap; }
   .cd pre { margin: 0; padding: 16px 18px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; direction: ltr; text-align: left; }
   .cp { display: none; align-items: center; gap: .5em; min-height: 44px; padding: 6px 14px; background: var(--bg); color: var(--fg); border: 1px solid var(--mu); border-radius: min(var(--rb), 10px); font-weight: 600; cursor: pointer; white-space: nowrap; }
   .js .cp { display: inline-flex; }
   .scr { overflow-x: auto; }
+  .scr.over { background: linear-gradient(90deg, var(--bg) 40%, transparent) 0 0 / 40px 100% no-repeat local, linear-gradient(270deg, var(--bg) 40%, transparent) 100% 0 / 40px 100% no-repeat local, linear-gradient(90deg, var(--ln), transparent) 0 0 / 14px 100% no-repeat scroll, linear-gradient(270deg, var(--ln), transparent) 100% 0 / 14px 100% no-repeat scroll; }
   .tb { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
   .tb th, .tb td { text-align: start; padding: 12px 18px 12px 0; border-top: 1px solid var(--ln); vertical-align: top; min-width: 7rem; }
   [dir=rtl] .tb th, [dir=rtl] .tb td { padding: 12px 0 12px 18px; }
+  @media (max-width: 640px) { .tb th, .tb td { min-width: 4.4rem; padding-inline-end: 12px; } }
   .tb thead th { border-top: 0; font-size: var(--sm); color: var(--mu); }
   .lks { display: grid; gap: 12px; max-width: 34rem; }
   .lks a { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 64px; padding: 14px 20px; border: 1.5px solid var(--fg); border-radius: var(--rb); text-decoration: none; font-weight: 600; transition: background-color .15s, color .15s; }

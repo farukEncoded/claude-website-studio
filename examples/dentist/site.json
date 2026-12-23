@@ -1,8 +1,146 @@
 {
-  "name": "Practice Dr. Okafor",
-  "pages": [],
+  "name": "Dr. Okafor",
+  "type": "health",
+  "business": "Dentist",
+  "sample": true,
+  "lang": "en",
+  "look": {
+    "style": "calm"
+  },
+  "notice": {
+    "text": "Sample: Dr. Okafor is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)."
+  },
+  "contact": {
+    "phone": "+44 1632 960140",
+    "email": "practice@okafor.example",
+    "address": "5 Station Road, first floor\nLittle Harbour",
+    "hours": "mon-thu 8:00-12:30, mon-tue 14:00-18:00, thu 14:00-20:00, fri 8:00-13:00, sat-sun closed",
+    "hoursNote": "There is a lift. The practice has no steps."
+  },
+  "nav": {
+    "button": {
+      "text": "Call the practice",
+      "to": "phone"
+    }
+  },
   "photos": {
-    "chair.jpg": { "alt": "A treatment chair in a bright room", "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Dentist_(Unsplash).jpg" },
-    "model.jpg": { "alt": "Two hands hold a model of teeth", "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Dental_implants_(Unsplash).jpg" }
+    "chair.jpg": {
+      "alt": "A bright treatment room with a grey dentist’s chair and a lamp above it",
+      "focus": "42% 60%",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Dentist_(Unsplash).jpg"
+    },
+    "model.jpg": {
+      "alt": "Two hands point at a tooth on a model of a jaw",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Dental_implants_(Unsplash).jpg"
+    }
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Dr. Okafor, dentist in Little Harbour",
+      "description": "A dental practice on Station Road that explains first and treats second. Check-ups, toothache, children. Evening hours on Thursday.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "First we explain, then we treat",
+          "text": "Dr. Okafor’s dental practice on Station Road. For people who like to know what happens next, and for those who would rather not be here at all.",
+          "photo": "chair.jpg",
+          "button": {
+            "text": "Call the practice",
+            "to": "phone"
+          },
+          "button2": {
+            "text": "Your first visit",
+            "to": "#first-visit"
+          }
+        },
+        {
+          "kind": "features",
+          "id": "treatments",
+          "nav": "Treatments",
+          "title": "What we do",
+          "items": [
+            {
+              "title": "Toothache today",
+              "text": "Call before nine and you will be seen the same day. It may take a while, so bring a book."
+            },
+            {
+              "title": "Check-up and cleaning",
+              "text": "Forty minutes, twice a year. You see on the screen what we see."
+            },
+            {
+              "title": "Fillings",
+              "text": "Tooth-coloured, usually in one visit. You hear the price before we begin."
+            },
+            {
+              "title": "Crowns and bridges",
+              "text": "Two visits, two weeks apart. In between you wear a temporary one."
+            },
+            {
+              "title": "Children",
+              "text": "From the first tooth. The first visit is only for riding the chair up and down."
+            },
+            {
+              "title": "Grinding at night",
+              "text": "A thin splint made from a scan of your teeth, without the tray of paste."
+            }
+          ]
+        },
+        {
+          "kind": "story",
+          "title": "You see it before we do it",
+          "text": "Many people are not afraid of pain. They are afraid of not knowing. So we show it on a model, say how long it takes and agree on a hand sign that means stop.\n\nIf two treatments make sense, you hear both, with what they cost and what happens if we wait.",
+          "photo": "model.jpg"
+        },
+        {
+          "kind": "steps",
+          "id": "first-visit",
+          "nav": "First visit",
+          "title": "Your first visit takes 40 minutes",
+          "items": [
+            {
+              "title": "Talk",
+              "text": "What bothers you, what you take, what went badly last time."
+            },
+            {
+              "title": "Look",
+              "text": "We look, and take an X-ray only if we need one."
+            },
+            {
+              "title": "Decide",
+              "text": "You go home with a written plan and the costs. Nothing has to be decided on the same day."
+            }
+          ]
+        },
+        {
+          "kind": "faq",
+          "nav": "Questions",
+          "title": "What people ask us",
+          "items": [
+            {
+              "q": "Will it hurt?",
+              "a": "Most of it does not, because we numb the place and wait until it works. If you feel something, raise your hand and we stop."
+            },
+            {
+              "q": "What should I bring?",
+              "a": "Your insurance card, a list of your medicines and older X-rays, if you have them."
+            },
+            {
+              "q": "I have to cancel. What now?",
+              "a": "Call us, best the day before. Somebody with toothache will be glad about your slot."
+            }
+          ]
+        },
+        {
+          "kind": "visit",
+          "nav": "Hours",
+          "title": "Station Road, opposite the platform"
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "text": "Emergency at night: call the emergency dental service of your area.",
+    "small": "A made-up practice. Photos: free pictures (CC0) from Wikimedia Commons"
   }
 }

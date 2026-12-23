@@ -89,7 +89,7 @@ export async function siteFonts({ fonts, kind = 'sans', texts, own = {}, standIn
     for (const role of ['head', 'body']) {
       const lacks = mine.some((c) => !have.get(role === 'head' ? head : body)?.has(c)); if (!lacks) continue;
       const f = by[key][flavour]; const name = f[role] || f.body; extra[role].push(name); forScript[role][script] = name;
-      if (!have.has(name)) await take([`${name}:wght@400..700`, `${name}:wght@400;500;600;700`, `${name}:wght@400;700`, name], [...mine, 32]);
+      if (!have.has(name)) await take([`${name}:wght@400..700`, `${name}:wght@400;600`, `${name}:wght@400;700`, name], [...mine, 32]);   // these files are large: two weights are enough
     }
   }
   const files = []; const seen = new Map(); const css = [];

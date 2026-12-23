@@ -19,6 +19,18 @@ export function isDark(h) { return parseHex(h) ? luminance(h) < 0.4 : true; }
 export function shade(h, amt) { const c = parseHex(h); return c ? toHex(c.map((v) => v + 255 * amt)) : h; }
 export function mix(a, b, t) { const x = parseHex(a); const y = parseHex(b); return x && y ? toHex(x.map((v, i) => v + (y[i] - v) * t)) : a; }
 
+/** Hue (0 to 360), saturation and lightness (0 to 1). */
+export function hsl(h) { const [r, g, b] = parseHex(h).map((v) => v / 255); const max = Math.max(r, g, b); const d = max - Math.min(r, g, b); const l = max - d / 2; if (!d) return [0, 0, l]; const x = max === r ? (g - b) / d : max === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(x * 60 + 360) % 360, d / (1 - Math.abs(2 * l - 1)), l]; }
+export function fromHsl(h, s, l) { const f = (n) => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return toHex([f(0), f(8), f(4)]); }
+/** A dark or pale colour of the same family as `from` goes along when `from` is replaced by `to`, and stays as dark or as pale. */
+export function follow(color, from, to) {
+  if (![color, from, to].every(parseHex) || from.toUpperCase() === to.toUpperCase()) return color;
+  const [h0, s0] = hsl(from); const [h1, s1, l1] = hsl(color); const [h2, s2] = hsl(to); const apart = Math.abs(((h0 - h1 + 540) % 360) - 180); if (s0 < 0.15 || s1 < 0.12 || apart > 40) return color;
+  const against = luminance(color) < 0.2 ? '#FFFFFF' : '#000000'; const min = contrast(color, against) - 0.3; const step = against === '#FFFFFF' ? -0.01 : 0.005; let c = color;
+  for (let l = l1; l > 0 && l < 1; l += step) { c = fromHsl(h2, Math.min(s1, s2), l); if (contrast(c, against) >= min) break; }
+  return c;
+}
+
 /** `color` moved towards white or black just far enough to reach `min` contrast on `on`. */
 export function readableOn(color, on, min = 4.5) {
   const all = [on].flat(); if (!parseHex(color) || all.some((x) => !parseHex(x))) return color;      // several backgrounds: readable on each of them

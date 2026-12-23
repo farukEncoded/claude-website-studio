@@ -74,7 +74,7 @@ export function audit(o) {
   const small = new Set(); const sizes = new Map(); const families = new Map(); const colours = new Map();
   for (const t of texts) {
     const n = t.all.length; sizes.set(Math.round(t.size * 2) / 2, (sizes.get(Math.round(t.size * 2) / 2) || 0) + n); const f = t.s.fontFamily.split(',')[0].replace(/["']/g, '').trim(); families.set(f, (families.get(f) || 0) + n); colours.set(t.s.color, (colours.get(t.s.color) || 0) + n);
-    if (t.size < 11.9 && n > 2) { const k = `${t.size}|${name(t.e)}`; if (!small.has(k)) { small.add(k); add('text-small', t.e, { size: Math.round(t.size * 10) / 10 }); } } else if (phone && n > 90 && t.size < 14.9) { const k = `p|${name(t.e)}`; if (!small.has(k)) { small.add(k); add('text-small-phone', t.e, { size: Math.round(t.size * 10) / 10 }); } }
+    if (t.size < 11.9 && n > 2) { const k = `${t.size}|${name(t.e)}`; if (!small.has(k)) { small.add(k); add('text-small', t.e, { size: Math.round(t.size * 10) / 10 }); } } else if (phone && n > 90 && t.size < 14.9 && !(t.size > 12.9 && t.e.closest('footer, small, pre, code, figcaption'))) { const k = `p|${name(t.e)}`; if (!small.has(k)) { small.add(k); add('text-small-phone', t.e, { size: Math.round(t.size * 10) / 10 }); } }
     if (!phone && W > 1000 && n > 220) { const rows = new Set(t.rects.map((q) => Math.round(q.t / 4))).size; if (rows > 2 && n / rows > 105) { const k = `l|${name(t.e)}`; if (!small.has(k)) { small.add(k); add('line-long', t.e, { letters: Math.round(n / rows) }); } } }
   }
 

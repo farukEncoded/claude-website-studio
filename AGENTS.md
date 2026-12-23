@@ -3,7 +3,8 @@
 ## Purpose
 Open-source agent skill (`website-studio`) that turns Claude Code (or any skills-capable agent) into a guided website
 studio: new sites, better versions of old sites, design passes on existing apps, small changes, and publishing.
-Sister project of `claude-video-studio`; the public showcase site for both lives here in `docs/`.
+Sister project of `claude-video-studio`; the public showcase site for both is made here (`showcase/`) and lives at
+https://farukencoded.github.io/claude-website-studio/.
 
 ## Layout
 - `INSTALL.md` — how Claude installs it for someone and guides the first site. `README.md` opens with the line to paste.
@@ -11,13 +12,22 @@ Sister project of `claude-video-studio`; the public showcase site for both lives
 - `skills/website-studio/presets/` — JSON data shared by skill and scripts: defaults, looks, site types, use cases, languages.
 - `skills/website-studio/styles/` — `base.css` (structure, shared by all) and `looks/<id>.css` (composition of each look).
 - `skills/website-studio/scripts/site.mjs` — zero-dependency Node CLI; commands live in `scripts/lib/`.
-- `showcase/` — source of the public site; `site build showcase` writes `docs/` (GitHub Pages, `main` + `/docs`).
-- `examples/` — made-up sample sites, built into `docs/examples/`.
-- `tests/` — `node --test` unit tests; `tests/real/first-site.mjs` makes a real site with an installed skill.
-- `tools/` — `pack.mjs` (release ZIP), `showcase.mjs` (builds samples and showcase).
+- `skills/website-studio/version.json` — version and repo; the same version stands in `plugin.json` and `CHANGELOG.md`.
+- `skills/website-studio/scripts/bootstrap.{ps1,sh}` — installs Node 22 if needed, then runs `site.mjs setup`.
+- `install.{ps1,sh}` — one-line installer. `.claude-plugin/` — the repo is a one-plugin Claude Code marketplace.
+- `examples/` — ten made-up sample sites (`site.json` and photos; their `docs/` is built, never committed).
+- `showcase/` — source of the public site, itself a website-studio project with own sections (`custom/`, `custom.css`).
+- `tests/` — `node --test` unit and browser tests; `tests/real/first-site.mjs` makes a real site with an installed skill,
+  `tests/real/all-looks.mjs` checks every look on a page with every kind of section.
+- `tools/` — `pack.mjs` (release ZIP), `showcase.mjs` (samples, all looks, pictures and showcase into `_site/`), `stand-ins.mjs`.
+- `.github/workflows/` — `ci.yml` (tests on 3 systems), `real-site.yml` (installer and a real site on clean machines),
+  `pages.yml` (builds and publishes `_site/`), `release.yml` (tag `vX.Y.Z` → release with `website-studio.zip`).
 
 ## Commands
-- Tests: `node --test "tests/*.test.mjs"`
+- Tests: `node --test "tests/*.test.mjs"` · every look: `node tests/real/all-looks.mjs [look,look]` (about 45 s per look)
+- Public site: `node tools/showcase.mjs _site --check`
+- Installer dry run: `powershell -File install.ps1 -PlanOnly -NoClaude -Target <dir>` · `bash install.sh --plan --no-claude --target <dir>`
+- Release: raise `version.json`, `plugin.json` and `CHANGELOG.md` together, then tag (see CONTRIBUTING.md)
 - All commands: `node skills/website-studio/scripts/site.mjs help`
 - Validate the plugin: `claude plugin validate .`
 - Try things without touching your own settings: set `WEBSITE_STUDIO_HOME` to an empty folder

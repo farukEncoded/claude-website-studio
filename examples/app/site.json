@@ -1,0 +1,189 @@
+{
+  "name": "Wakebell",
+  "type": "product",
+  "sample": true,
+  "lang": "en",
+  "look": {
+    "style": "orbit"
+  },
+  "notice": {
+    "text": "Sample: Wakebell is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)."
+  },
+  "contact": {
+    "email": "hello@wakebell.example"
+  },
+  "nav": {
+    "button": {
+      "text": "Watch one page free",
+      "to": "#prices"
+    }
+  },
+  "photos": {},
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Wakebell: calls you when your website is down",
+      "description": "Wakebell opens your pages every minute. When one stops answering, your phone rings. One page is free, no app to install.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "Your website is down. Your phone rings.",
+          "text": "Wakebell opens your pages every minute. When one stops answering, it calls you, day or night, and tells you which one.",
+          "button": {
+            "text": "Watch one page free",
+            "to": "#prices"
+          },
+          "button2": {
+            "text": "See how it decides",
+            "to": "#how"
+          }
+        },
+        {
+          "kind": "code",
+          "id": "start",
+          "nav": "Start",
+          "title": "One line per page",
+          "text": "Add pages on the website or from a terminal. There is nothing to install on your server.",
+          "items": [
+            {
+              "title": "Watch a page",
+              "code": "curl https://api.wakebell.example/watch \\\n  -d page=https://www.example.com \\\n  -d call=+441632960199"
+            },
+            {
+              "title": "Ten quiet minutes while you deploy",
+              "code": "curl https://api.wakebell.example/quiet -d minutes=10"
+            }
+          ]
+        },
+        {
+          "kind": "steps",
+          "id": "how",
+          "nav": "How it decides",
+          "title": "It is sure before it wakes you",
+          "items": [
+            {
+              "title": "It looks",
+              "text": "Every 60 seconds it opens the page like a visitor and reads the first words."
+            },
+            {
+              "title": "It doubts",
+              "text": "No answer? It asks again from a second city. Only when both fail does it count."
+            },
+            {
+              "title": "It rings",
+              "text": "A voice says the name of the page and the reason. Press 1, and it stays quiet for an hour."
+            }
+          ]
+        },
+        {
+          "kind": "features",
+          "title": "Small things that matter at 3 a.m.",
+          "items": [
+            {
+              "title": "It knows who is on duty",
+              "text": "Two numbers in turn, week by week. If the first one does not pick up, the second one rings."
+            },
+            {
+              "title": "It notices empty pages",
+              "text": "A page can answer and still be white. Tell it one word that must be there."
+            },
+            {
+              "title": "It warns before the lock expires",
+              "text": "Two weeks before your certificate runs out, you get an email. Not a call."
+            },
+            {
+              "title": "It keeps a diary",
+              "text": "Every outage with start, end and reason, as a file you can send to your host."
+            }
+          ]
+        },
+        {
+          "kind": "plans",
+          "id": "prices",
+          "nav": "Prices",
+          "title": "What it costs",
+          "items": [
+            {
+              "title": "One page",
+              "price": "£0",
+              "text": "For as long as you like.",
+              "points": [
+                "Check every 5 minutes",
+                "Call to one number"
+              ],
+              "button": {
+                "text": "Start free",
+                "to": "email"
+              }
+            },
+            {
+              "title": "Ten pages",
+              "price": "£6",
+              "per": "a month",
+              "text": "For a shop or a studio.",
+              "points": [
+                "Check every minute",
+                "Two numbers in turn",
+                "Diary for a year"
+              ],
+              "featured": true,
+              "tag": "Most small sites",
+              "button": {
+                "text": "Take ten",
+                "to": "email"
+              }
+            },
+            {
+              "title": "Fifty pages",
+              "price": "£19",
+              "per": "a month",
+              "text": "For agencies who look after others.",
+              "points": [
+                "Check every minute",
+                "A list of people per page",
+                "Diary for three years"
+              ],
+              "button": {
+                "text": "Take fifty",
+                "to": "email"
+              }
+            }
+          ],
+          "note": "Cancel any day. You pay for the days you used."
+        },
+        {
+          "kind": "faq",
+          "nav": "Questions",
+          "title": "Questions",
+          "items": [
+            {
+              "q": "What if I am asleep and do not hear it?",
+              "a": "It calls three times in ten minutes, then the second number. It does not give up before somebody presses 1."
+            },
+            {
+              "q": "Can it repair my website?",
+              "a": "No. It tells you what it saw: no answer, an error number or a missing word. The rest is yours."
+            },
+            {
+              "q": "What do you store?",
+              "a": "The addresses of your pages, the numbers to call and the diary. Delete the account and all three are gone."
+            }
+          ]
+        },
+        {
+          "kind": "cta",
+          "title": "Give it one page and forget it",
+          "text": "You will hear from it when there is a reason.",
+          "button": {
+            "text": "Watch one page free",
+            "to": "email"
+          }
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "text": "Made in two rooms above a bakery.",
+    "small": "A made-up product; the addresses in the examples lead nowhere"
+  }
+}

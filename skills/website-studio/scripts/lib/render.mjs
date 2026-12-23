@@ -94,8 +94,9 @@ export function hoursTable(c) {
   for (const r of hrs) {
     const name = daysText(r.days, c.lang, c.ui('daily')) || c.t(r.days);
     const time = r.closed ? c.ui('closed') : r.open ? `${timeText(r.open, c.lang, c.site.contact.clock)} – ${timeText(r.close, c.lang, c.site.contact.clock)}` : c.t(r.text || '');
-    if (last && last.name === name) { last.time += `<br>${h(time)}`; continue; }
-    rows.push(last = { name, time: h(time) });
+    const cell = r.open && !r.closed ? `<span class="nb">${h(time)}</span>` : h(time);      // "12:30 PM" stays on one line
+    if (last && last.name === name) { last.time += `<br>${cell}`; continue; }
+    rows.push(last = { name, time: cell });
   }
   return `<table class="hrs"><tbody>${rows.map((r) => `<tr><th scope="row">${h(r.name)}</th><td>${r.time}</td></tr>`).join('')}</tbody></table>${has(c.site.contact.hoursNote) ? `<p class="nt">${inline(c.t(c.site.contact.hoursNote), c.link)}</p>` : ''}`;
 }
@@ -139,8 +140,15 @@ export function photoRows(ratios, target) {
   const rows = []; let row = []; let sum = 0;
   ratios.forEach((r, i) => { row.push(i); sum += r; if (sum >= target) { rows.push(row); row = []; sum = 0; } });
   if (row.length) { const total = row.reduce((a, i) => a + ratios[i], 0); if (rows.length && total < target * 0.55) rows[rows.length - 1].push(...row); else rows.push(row); }
-  const out = []; for (const r of rows) { const total = r.reduce((a, i) => a + ratios[i], 0); for (const i of r) out[i] = { n: r.length, share: ratios[i] / total }; }
+  const out = []; for (const r of rows) { const total = r.reduce((a, i) => a + ratios[i], 0); for (const i of r) out[i] = { n: r.length, share: Math.floor((ratios[i] / total) * 1e5) / 1e5 }; }      // rounded down: together never wider than the row
   return out;
+}
+
+/** Price groups in two columns of about the same height, in their order: [[a], [b, c]]. */
+export function twoColumns(groups) {
+  const tall = groups.map((g) => (has(g.title) ? 2 : 0) + (g.photo ? 5 : 0) + 1 + list(g.items).reduce((a, i) => a + (has(i.text) ? 1.6 : 1), 0)); const sum = (x) => x.reduce((a, b) => a + b, 0); let best = 1; let least = Infinity;
+  for (let k = 1; k < groups.length; k++) { const h = Math.max(sum(tall.slice(0, k)), sum(tall.slice(k))); if (h < least) { least = h; best = k; } }
+  return [groups.slice(0, best), groups.slice(best)];
 }
 
 // ---------------- sections ----------------
@@ -165,7 +173,8 @@ export const SECTIONS = {
   steps(c, s) { const items = list(s.items); return { html: wrap(c, s, `<ol class="list ${n(items)}">${items.map((i) => `<li class="it">${heading(c, i.title, 'h3', 3)}${has(i.text) ? `<p>${inline(c.t(i.text), c.link)}</p>` : ''}</li>`).join('')}</ol>`) }; },
   menu(c, s) {
     const groups = list(s.groups).length ? s.groups : [{ items: list(s.items) }];
-    return { html: wrap(c, s, `<div class="groups${groups.length > 1 ? ' many' : ''}">${groups.map((g) => `<div class="grp">${figure(c, g.photo, { sizes: '(min-width: 860px) 50vw, 100vw', place: 'menu' })}${heading(c, g.title, 'h3', 3)}${small(c, g.text)}<ul class="rows">${list(g.items).map((i) => priceRow(c, i)).join('')}</ul></div>`).join('')}</div>${has(s.note) ? `<p class="nt mt">${inline(c.t(s.note), c.link)}</p>` : ''}`) };
+    const one = (g) => `<div class="grp">${figure(c, g.photo, { sizes: '(min-width: 860px) 50vw, 100vw', place: 'menu' })}${heading(c, g.title, 'h3', 3)}${small(c, g.text)}<ul class="rows">${list(g.items).map((i) => priceRow(c, i)).join('')}</ul></div>`;
+    return { html: wrap(c, s, `<div class="groups${groups.length > 1 ? ' many' : ''}">${groups.length > 2 ? twoColumns(groups).map((x) => `<div class="col">${x.map(one).join('')}</div>`).join('') : groups.map(one).join('')}</div>${has(s.note) ? `<p class="nt mt">${inline(c.t(s.note), c.link)}</p>` : ''}`) };
   },
   plans(c, s) {
     const items = list(s.items);
@@ -175,7 +184,7 @@ export const SECTIONS = {
     const all = list(s.photos).map((p) => (typeof p === 'string' ? { photo: p } : p)); const shown = all.map((p) => ({ ...p, size: c.size(p.photo) })).filter((p) => p.size);
     const ratios = shown.map((p) => Math.min(2.4, Math.max(0.5, p.size.width / p.size.height)));
     const wide = photoRows(ratios, shown.length <= 3 ? 9 : 3.1); const tight = photoRows(ratios, 1.35);
-    return { html: wrap(c, s, `<ul class="gal">${shown.map((p, i) => { const full = c.full(p.photo); const cap = has(p.text) ? c.t(p.text) : ''; return `<li style="--ar:${ratios[i].toFixed(3)};--dn:${wide[i].n};--ds:${wide[i].share.toFixed(4)};--pn:${tight[i].n};--ps:${tight[i].share.toFixed(4)}"><a href="${h(full)}"${cap ? ` data-text="${h(plain(cap))}"` : ''}>${c.img(p.photo, { sizes: `(min-width: 700px) ${Math.round(wide[i].share * 100)}vw, ${Math.round(tight[i].share * 100)}vw` })}</a>${cap ? `<p class="nt">${inline(cap, c.link)}</p>` : ''}</li>`; }).join('')}</ul>`) };
+    return { html: wrap(c, s, `<ul class="gal">${shown.map((p, i) => { const full = c.full(p.photo); const cap = has(p.text) ? c.t(p.text) : ''; return `<li style="--ar:${ratios[i].toFixed(3)};--dn:${wide[i].n};--ds:${wide[i].share.toFixed(5)};--pn:${tight[i].n};--ps:${tight[i].share.toFixed(5)}"><a href="${h(full)}"${cap ? ` data-text="${h(plain(cap))}"` : ''}>${c.img(p.photo, { sizes: `(min-width: 700px) ${Math.round(wide[i].share * 100)}vw, ${Math.round(tight[i].share * 100)}vw` })}</a>${cap ? `<p class="nt">${inline(cap, c.link)}</p>` : ''}</li>`; }).join('')}</ul>`) };
   },
   quote(c, s) {
     const items = list(s.items).length ? s.items : [s];
@@ -189,7 +198,8 @@ export const SECTIONS = {
     return { cls: pic ? 'has-pic' : '', html: wrap(c, s, `<div class="info">${f}</div>${pic}`, { two: Boolean(pic) }) };
   },
   contact(c, s) {
-    const f = s.form === true ? {} : s.form; const box = f ? form(c, f) : ''; const info = facts(c, { hours: s.hours !== false && !c.page.sections.some((x) => x.kind === 'visit') });
+    const f = s.form === true ? {} : s.form; const box = f ? form(c, f) : ''; const twice = c.page.sections.some((x) => x.kind === 'visit');      // address and phone stand there already
+    const info = box && twice ? '' : facts(c, { hours: s.hours !== false && !twice });
     return { cls: box ? 'has-form' : '', html: wrap(c, s, `${info ? `<div class="info">${info}</div>` : ''}${box}`, { two: Boolean(box && info) }) };
   },
   cta(c, s) { return { html: `<div class="in"><div class="hd">${label(c, s)}${heading(c, s.title)}${lead(c, s.text)}</div>${actions(c, s)}${small(c, s.note)}</div>` }; },
@@ -220,7 +230,7 @@ export const SECTIONS = {
   },
   code(c, s) {
     const items = list(s.items).length ? s.items : [{ title: s.name, code: s.code }];
-    return { html: wrap(c, s, `<div class="cds">${items.map((i) => `<div class="it">${has(i.text) ? `<p>${inline(c.t(i.text), c.link)}</p>` : ''}<div class="cd"><header><span>${h(c.t(i.title || ''))}</span><button class="cp" type="button" data-done="${h(c.ui('copied'))}">${icon('copy')}<span>${h(c.ui('copy'))}</span></button></header><pre tabindex="0"><code>${h(i.code)}</code></pre></div></div>`).join('')}</div>`) };
+    return { html: wrap(c, s, `<div class="cds">${items.map((i) => `<div class="it">${has(i.text) ? `<p>${inline(c.t(i.text), c.link)}</p>` : ''}<div class="cd"><header><span>${h(c.t(i.title || ''))}</span><button class="cp" type="button" data-done="${h(c.ui('copied'))}">${icon('copy')}<span>${h(c.ui('copy'))}</span></button></header><pre tabindex="0"><code>${h(i.code).replace(/(^|\s)(--?\w[\w-]*)/g, '$1<span class="nb">$2</span>')}</code></pre></div></div>`).join('')}</div>`) };
   },
   table(c, s) { return { html: wrap(c, s, `<div class="scr" tabindex="0" role="region" aria-label="${h(plain(c.t(s.title || s.label || '')) || 'Table')}"><table class="tb">${list(s.columns).length ? `<thead><tr>${s.columns.map((x) => `<th scope="col">${inline(c.t(x))}</th>`).join('')}</tr></thead>` : ''}<tbody>${list(s.rows).map((r) => `<tr>${r.map((x, i) => (i ? `<td>${inline(c.t(String(x)), c.link)}</td>` : `<th scope="row">${inline(c.t(String(x)), c.link)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>${has(s.note) ? `<p class="nt mt">${inline(c.t(s.note), c.link)}</p>` : ''}`) }; },
   text(c, s) { return { html: `<div class="in">${head(c, { label: s.label, title: s.title })}<div class="bd prose">${markdown(c.t(s.text), c.link)}</div>${actions(c, s)}</div>` }; },
@@ -239,6 +249,7 @@ function navigation(c) {
   if (!own.length) {
     const pages = site.pages.filter((p) => !p.hidden);
     links = pages.length > 1 ? pages.map((p) => ({ text: c.t(p.nav || p.title), l: c.link(slugOf(p)), here: p === page })) : site.pages[0].sections.filter((s) => has(s.nav)).map((s) => ({ text: c.t(s.nav), l: c.link(`index#${s.id || s.kind}`) }));
+    const main = has(site.nav?.button?.to) ? c.link(site.nav.button.to, 'menu button')?.href : null; links = links.filter((x) => x.here || x.l?.href !== main);      // the button leads there already
   }
   links = links.filter((x) => x.l && x.text);
   const btn = button(c, site.nav?.button, 'btn', 'menu button');

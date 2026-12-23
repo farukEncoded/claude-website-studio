@@ -4,6 +4,7 @@
 .nav a:not(.btn) { font-weight: 400; }
 .top-in { min-height: 92px; }
 .lb { font: italic 400 1.35rem/1.2 var(--head); }
+html.x { --h1: clamp(2.6rem, 1.3rem + 4.6vw, 5.4rem); }                       /* Arabic, Bengali and others are taller at the same size */
 html.x .lb { font: 600 1.05rem/1.4 var(--body); }
 .h1, .h2, .qt blockquote, .num { font-variation-settings: "opsz" 26; }
 .h1 em, .h2 em, .qt em { font-style: italic; }
@@ -16,6 +17,7 @@ html.x .lb { font: 600 1.05rem/1.4 var(--body); }
 @media (min-width: 860px) {
   .h-banner, .h-type { padding-bottom: clamp(56px, 7vw, 104px); }
   .h-banner .hd, .h-type .hd { max-width: none; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(40px, 8vw, 140px); align-items: end; }
+  .h-banner .hd { align-items: start; }
   .h-banner .hd > .lb, .h-type .hd > .lb { grid-column: 1 / -1; }
   .h-banner .hd > .h1, .h-type .hd > .h1 { grid-column: 1; grid-row: 2 / span 3; }
   .h-banner .hd > :not(.lb):not(.h1), .h-type .hd > :not(.lb):not(.h1) { grid-column: 2; }
@@ -24,9 +26,9 @@ html.x .lb { font: 600 1.05rem/1.4 var(--body); }
 }
 .h-banner { padding-top: 0; }
 .h-banner .pic { order: -1; margin-inline: calc(50% - 50vw); }
-.h-banner .pic img { aspect-ratio: 4 / 3; }
+.h-banner .pic img { aspect-ratio: auto; height: min(75vw, calc(35vh - var(--over) / 2)); }
 @media (max-width: 699px) { .top-in { min-height: 72px; } .h-banner .in { gap: 24px; } }
-@media (min-width: 700px) { .h-banner .pic img { aspect-ratio: auto; height: min(54vh, 640px); } }
+@media (min-width: 700px) { .h-banner .pic img { height: min(calc(51vh - var(--over)), 640px); } }
 .h-split .pic img { aspect-ratio: 3 / 4; }
 .h-cover .hd { max-width: 52rem; }
 

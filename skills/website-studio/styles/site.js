@@ -45,5 +45,7 @@
     if (via === 'whatsapp') { var u = f.action + '?text=' + encodeURIComponent((f.getAttribute('data-subject') ? subject + '\n' : '') + lines); if (!window.open(u, '_blank', 'noopener')) location.href = u; }
     else location.href = f.getAttribute('action') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines);
   });
+  function wide() { [].forEach.call(d.querySelectorAll('.scr'), function (x) { x.classList.toggle('over', x.scrollWidth > x.clientWidth + 1); }); }      // a table wider than the screen shows that it goes on
+  on('DOMContentLoaded', wide); window.addEventListener('load', wide); window.addEventListener('resize', wide);
   on('DOMContentLoaded', function () { var n = d.querySelector('[data-until]'); if (n && new Date(n.getAttribute('data-until') + 'T23:59:59') < new Date()) n.remove(); });
 })(document);

@@ -90,6 +90,15 @@ test('the presets fit together', () => {
   for (const lang of Object.keys(languages)) assert.ok(strings.languages[lang] || strings.languages[lang.split('-')[0]], `${lang} has small words`);
 });
 
+test('the samples say that they are made up, and every photo has its source', () => {
+  const list = read(ROOT, 'examples/README.md'); const names = fs.readdirSync(path.join(ROOT, 'examples')).filter((d) => fs.existsSync(path.join(ROOT, 'examples', d, 'site.json'))); assert.equal(names.length, 10);
+  for (const d of names) {
+    const s = json(`examples/${d}/site.json`); assert.equal(s.sample, true, d); assert.match(JSON.stringify(s.notice), /Website Studio/, `${d}: the notice at the top`); assert.ok(list.includes(`](${d})`), `${d} is in the list`); assert.ok(allLooks()[s.look.style], d);
+    const folder = path.join(ROOT, 'examples', d, 'photos'); const files = fs.existsSync(folder) ? fs.readdirSync(folder) : []; assert.deepEqual(files.sort(), Object.keys(s.photos || {}).sort(), `${d}: every photo is used and listed`);
+    for (const [f, p] of Object.entries(s.photos || {})) { const url = p.from.match(/https:\S+/)[0]; assert.ok(/^CC0/.test(p.from) && p.alt && list.includes(`\`${f}\``) && list.includes(url), `${d}/${f}`); assert.ok(JSON.stringify([s.pages, s.logo]).includes(f), `${d}/${f} is on a page`); }
+  }
+});
+
 test('nothing private or secret is in the repository', () => {
   const r = spawnSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' }); if (r.status !== 0) return;      // a downloaded copy without git
   for (const f of r.stdout.split('\n').filter((x) => /\.(m?js|json|md|css|html|yml|ps1|sh|txt)$/.test(x) && fs.existsSync(path.join(ROOT, x)))) {

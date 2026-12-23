@@ -1,14 +1,120 @@
 {
-  "name": "Riverside 10",
-  "pages": [],
+  "name": "Harbour Ten",
+  "type": "event",
+  "sample": true,
+  "lang": "en",
+  "look": { "style": "signal", "accent": "#FF4B1F" },
+  "notice": { "text": "Sample: Harbour Ten is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)." },
+  "contact": { "email": "run@harbourten.example", "address": "Start: the old harbour crane\nLittle Harbour" },
+  "nav": { "button": { "text": "Sign up", "to": "#signup" } },
   "photos": {
-    "start.jpg": {
-      "alt": "A runner in the starting position on a red track",
-      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Relay_runner_(Unsplash).jpg"
-    },
     "track.jpg": {
-      "alt": "Runners on the bend of a red track, seen from above",
-      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Girls_racing_on_track_(Unsplash).jpg"
+      "alt": "Eight runners seen from above, each in their own lane before the start",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Girls_racing_on_track_(Unsplash).jpg",
+      "focus": "62% 50%"
+    },
+    "line.jpg": {
+      "alt": "A hand holding a relay baton, resting on the white line of a red track",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Relay_runner_(Unsplash).jpg"
     }
-  }
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Harbour Ten: 10 km street run on Sunday, 9 May 2027",
+      "description": "Ten kilometres along the water on Sunday, 9 May 2027. Start at 8:00 at the old harbour crane. Also 5 km and a children’s mile. Sign up here.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "Ten kilometres before breakfast",
+          "text": "Sunday, 9 May 2027, 8:00 at the harbour crane. Along the water, over the old bridge and back for coffee.",
+          "photo": "track.jpg",
+          "button": { "text": "Sign up", "to": "#signup" },
+          "button2": { "text": "See the morning", "to": "#programme" }
+        },
+        {
+          "kind": "plans",
+          "id": "distances",
+          "nav": "Distances",
+          "title": "Pick your distance",
+          "items": [
+            {
+              "title": "10 km",
+              "price": "£18",
+              "text": "Two rounds, one bridge, no hills to speak of.",
+              "points": ["Start at 8:00", "Water at 3, 5 and 8 km", "Time by chip"],
+              "featured": true,
+              "tag": "The one with the name"
+            },
+            {
+              "title": "5 km",
+              "price": "£12",
+              "text": "One round. Walking is allowed, stopping to look at the boats too.",
+              "points": ["Start at 8:10", "Water at 3 km", "Time by chip"]
+            },
+            {
+              "title": "Children’s mile",
+              "price": "free",
+              "text": "Up to 12 years, along the pier and back.",
+              "points": ["Start at 9:15", "Parents may run along", "A roll for everyone"]
+            }
+          ]
+        },
+        {
+          "kind": "schedule",
+          "id": "programme",
+          "nav": "Programme",
+          "title": "The morning",
+          "days": [
+            {
+              "title": "Sunday, 9 May",
+              "items": [
+                { "time": "6:30", "title": "Numbers and bags", "place": "Ferry house" },
+                { "time": "7:40", "title": "Warm-up for those who like it", "place": "Harbour crane" },
+                { "time": "8:00", "title": "Start 10 km", "place": "Harbour crane" },
+                { "time": "8:10", "title": "Start 5 km", "place": "Harbour crane" },
+                { "time": "9:15", "title": "Children’s mile", "place": "Pier" },
+                { "time": "9:45", "title": "Coffee, rolls and prizes", "place": "Ferry house" }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "story",
+          "title": "It is a street, not a track",
+          "text": "The first round goes past the boatyard and the market, the second one past people in dressing gowns. Dock Street is closed to cars from 7:30 to 10:00.\n\nThe ground is asphalt, with 200 metres of cobbles at the old bridge. When it is wet, take care there.",
+          "photo": "line.jpg"
+        },
+        {
+          "kind": "faq",
+          "nav": "Questions",
+          "title": "Before you ask",
+          "items": [
+            { "q": "What happens when it rains?", "a": "We run. Only in a storm do we stop, and then your fee counts for next year." },
+            { "q": "Can I give my place to a friend?", "a": "Yes, until Friday evening. Write us both names." },
+            { "q": "Is there a time limit?", "a": "No. The street opens to cars at ten; after that you finish on the promenade." },
+            { "q": "Can I bring a pushchair?", "a": "Yes, on the 5 km, from the back of the field." }
+          ]
+        },
+        {
+          "kind": "contact",
+          "id": "signup",
+          "nav": "Sign up",
+          "title": "Give us your name, we give you a number",
+          "text": "Open until 2 May. You pay when you collect the number.",
+          "form": {
+            "fields": [
+              "name",
+              { "name": "distance", "label": "Distance", "options": ["10 km", "5 km", "Children’s mile"], "required": true },
+              { "name": "born", "label": "Year of birth" },
+              "message"
+            ],
+            "button": "Sign up by email"
+          },
+          "hours": false
+        }
+      ]
+    }
+  ],
+  "footer": { "text": "Run by neighbours, for neighbours.", "small": "A made-up event. Photos: free pictures (CC0) from Wikimedia Commons" }
 }

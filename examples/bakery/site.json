@@ -1,22 +1,107 @@
 {
   "name": "Bella Bakery",
-  "pages": [],
+  "type": "local",
+  "sample": true,
+  "lang": "en",
+  "languages": ["es", "bn"],
+  "look": { "style": "almanac", "accent": "#C98A00" },
+  "notice": { "text": "Sample: Bella Bakery is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)." },
+  "contact": {
+    "phone": "+44 1632 960123",
+    "whatsapp": "+44 7700 900123",
+    "whatsappText": "Hello Bella, I would like to order",
+    "email": "hello@bella.example",
+    "address": "12 Mill Lane\nLittle Harbour",
+    "hours": "tue-fri 7:00-18:00, sat 7:00-14:00, sun-mon closed",
+    "hoursNote": "When the shelves are empty, we close earlier."
+  },
+  "nav": { "button": { "text": "Order on WhatsApp", "to": "whatsapp" } },
   "photos": {
-    "croissants.jpg": {
-      "alt": "A pile of golden croissants seen from close up",
-      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5914422/image-public-domain-free-menu"
+    "shelf.jpg": {
+      "alt": "Baskets of baguettes and round loaves on a wooden counter, lit by a bare bulb",
+      "focus": "45% 62%",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Artisan_Loaves_of_Bread_(Unsplash).jpg"
     },
-    "tray.jpg": { "alt": "Fresh pastries cooling on a tray", "from": "CC0, rawpixel, https://www.rawpixel.com/image/3294516/free-photo-image-bakery-baking-bread" },
     "dough.jpg": {
-      "alt": "Two hands rolling out dough on a floured table",
+      "alt": "Two hands rolling dough on a floured wooden table",
       "from": "CC0, rawpixel, https://www.rawpixel.com/image/6041549/photo-image-public-domain-hand-person"
     },
-    "counter.jpg": { "alt": "The counter with a chalkboard behind it", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5968565/freshly-baked-pastries" },
-    "window.jpg": { "alt": "The shop window seen from the street", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5918528/image-public-domain-food-free" },
-    "loaves.jpg": { "alt": "Loaves of bread on wooden racks", "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Loaves_of_Bread_(Unsplash).jpg" },
-    "shelf.jpg": {
-      "alt": "Baskets and shelves full of bread in warm light",
-      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Artisan_Loaves_of_Bread_(Unsplash).jpg"
+    "croissants.jpg": { "alt": "A basket full of golden croissants", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5914422/image-public-domain-free-menu" },
+    "tray.jpg": { "alt": "Croissants cooling on a baking tray", "from": "CC0, rawpixel, https://www.rawpixel.com/image/3294516/free-photo-image-bakery-baking-bread" },
+    "loaves.jpg": {
+      "alt": "Three shelves of loaves behind old glass doors",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Loaves_of_Bread_(Unsplash).jpg"
+    },
+    "window.jpg": { "alt": "Pastries on stands behind the shop window", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5918528/image-public-domain-food-free" }
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Bella Bakery: sourdough and pastries in Little Harbour",
+      "description": "Sourdough, rye and sweet things from one oven in Mill Lane. Warm from seven, Tuesday to Saturday. Order on WhatsApp and collect.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "Bread that is still warm at seven",
+          "text": "Sourdough, rye and sweet things from one oven in Mill Lane. We bake during the night, and when the shelves are empty, we close.",
+          "photo": "shelf.jpg",
+          "button": { "text": "Order on WhatsApp", "to": "whatsapp" },
+          "button2": { "text": "See what we bake", "to": "#menu" }
+        },
+        {
+          "kind": "menu",
+          "nav": "Bread and cakes",
+          "title": "On the shelf",
+          "groups": [
+            {
+              "title": "Bread",
+              "items": [
+                { "name": "Mill Lane sourdough", "price": "£4.20", "text": "Wheat with a little rye, two days of rest" },
+                { "name": "Dark rye", "price": "£4.60", "text": "Good on the first day, better on the third" },
+                { "name": "Baguette", "price": "£2.10", "text": "Out of the oven at seven and at noon" },
+                { "name": "Seeded loaf", "price": "£4.80", "text": "Sunflower, linseed and pumpkin" }
+              ]
+            },
+            {
+              "title": "Sweet",
+              "items": [
+                { "name": "Butter croissant", "price": "£2.20", "text": "Folded by hand the evening before" },
+                { "name": "Cinnamon knot", "price": "£2.60" },
+                { "name": "Almond slice", "price": "£3.20", "tags": "vegan" },
+                { "name": "Lemon tart", "price": "£3.90", "text": "Sour, as it should be" }
+              ]
+            }
+          ],
+          "note": "All of it is made with wheat, and there are nuts in the kitchen. Please ask if you have an allergy."
+        },
+        {
+          "kind": "story",
+          "title": "Soft dough does not like machines",
+          "text": "At two in the morning Mill Lane is quiet, and the first dough is ready to be shaped. We do that by hand, because soft dough tears in a machine and loses its air.\n\nFlour, water, salt and time go in. Ready-made mixes stay out.",
+          "photo": "dough.jpg"
+        },
+        {
+          "kind": "gallery",
+          "title": "A morning in the shop",
+          "photos": [
+            { "photo": "tray.jpg", "text": "Half past six, first tray" },
+            { "photo": "croissants.jpg", "text": "Seven, still full" },
+            { "photo": "window.jpg", "text": "Eight, the school run" },
+            { "photo": "loaves.jpg", "text": "Tomorrow’s bread is resting" }
+          ]
+        },
+        {
+          "kind": "contact",
+          "id": "order",
+          "nav": "Order",
+          "title": "Order before six, collect from seven",
+          "text": "Tell us what you would like and when. We answer the same day and put your name on the bag.",
+          "form": { "fields": ["name", { "name": "day", "type": "date", "label": "Collect on" }, "message"], "button": "Order on WhatsApp" },
+          "hours": false
+        },
+        { "kind": "visit", "nav": "Find us", "title": "Mill Lane, the door with the bell" }
+      ]
     }
-  }
+  ],
+  "footer": { "text": "One oven, two bakers, no Mondays.", "small": "A made-up bakery. Photos: free pictures (CC0) from rawpixel and Wikimedia Commons" }
 }

@@ -13,4 +13,5 @@ build/
 Thumbs.db
 *.tmp
 _site/
+examples/*/docs/
 tests/out/

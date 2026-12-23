@@ -1,16 +1,227 @@
 {
   "name": "Ines Falk",
-  "pages": [],
-  "photos": {
-    "colours.jpg": { "alt": "A white, blue and yellow house front", "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-RL53N62KXV" },
-    "stairs.jpg": { "alt": "Concrete stairs along a wall", "from": "CC0, StockSnap, https://stocksnap.io/photo/modern-concrete-GNGO0JPPTH" },
-    "garages.jpg": { "alt": "A row of garage doors", "from": "CC0, StockSnap, https://stocksnap.io/photo/garagedoors-driveway-27A311B359" },
-    "grey.jpg": { "alt": "A tall grey house front with small windows", "from": "CC0, StockSnap, https://stocksnap.io/photo/architecture-building-31DZMCNBDP" },
-    "blue-wall.jpg": { "alt": "A blue house wall with one yellow window", "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-JSDM8PE5C5" },
-    "old-door.jpg": { "alt": "An old wooden door in a worn wall", "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-6GHAVZPY46" },
-    "orange.jpg": {
-      "alt": "An orange house front with grey window frames",
-      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Orange_house_windows_(Unsplash).jpg"
+  "type": "portfolio",
+  "sample": true,
+  "lang": "en",
+  "look": {
+    "style": "atelier"
+  },
+  "notice": {
+    "text": "Sample: Ines Falk is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)."
+  },
+  "contact": {
+    "email": "studio@inesfalk.example",
+    "address": "The old ferry house\nLittle Harbour"
+  },
+  "nav": {
+    "button": {
+      "text": "Write to Ines",
+      "to": "email"
     }
+  },
+  "photos": {
+    "orange.jpg": {
+      "alt": "An apricot-coloured house front with a dark red door and iron grilles in front of the windows",
+      "focus": "45% 60%",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Orange_house_windows_(Unsplash).jpg"
+    },
+    "blue-wall.jpg": {
+      "alt": "A yellow window with a flower box in a rough blue wall",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-JSDM8PE5C5"
+    },
+    "colours.jpg": {
+      "alt": "A narrow white door between stripes of red, blue and yellow",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-RL53N62KXV"
+    },
+    "old-door.jpg": {
+      "alt": "A crooked wooden door in a wall of flaking white paint",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-6GHAVZPY46"
+    },
+    "garages.jpg": {
+      "alt": "Three closed garage doors under a pale concrete wall, red flowers on the left",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/garagedoors-driveway-27A311B359"
+    },
+    "grey.jpg": {
+      "alt": "A tall window with a drying rack in a stained grey wall",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/architecture-building-31DZMCNBDP"
+    },
+    "stairs.jpg": {
+      "alt": "Concrete steps seen from below, with daylight behind them",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/modern-concrete-GNGO0JPPTH"
+    }
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "nav": "Work",
+      "title": "Ines Falk, photographs of house fronts",
+      "description": "Ines Falk photographs the front of things: doors, walls, windows and garages. Prints on cotton paper and commissions for architects.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "The front of things",
+          "text": "Doors, walls and windows, photographed when nobody is standing in front of them.",
+          "photo": "orange.jpg",
+          "button": {
+            "text": "Prints and prices",
+            "to": "prints"
+          }
+        },
+        {
+          "kind": "gallery",
+          "id": "fronts",
+          "title": "Fronts",
+          "text": "A series that began with one blue wall.",
+          "photos": [
+            {
+              "photo": "blue-wall.jpg",
+              "text": "Blue wall, yellow window"
+            },
+            {
+              "photo": "colours.jpg",
+              "text": "Number 14"
+            },
+            {
+              "photo": "old-door.jpg",
+              "text": "Closed since the winter"
+            },
+            {
+              "photo": "garages.jpg",
+              "text": "Sunday, all three shut"
+            },
+            {
+              "photo": "grey.jpg",
+              "text": "Back yard, second floor"
+            },
+            {
+              "photo": "stairs.jpg",
+              "text": "The way up"
+            }
+          ]
+        },
+        {
+          "kind": "cta",
+          "title": "You have a front, too",
+          "text": "Ines photographs new buildings and old ones for architects, hotels and the people who live in them.",
+          "button": {
+            "text": "Write to Ines",
+            "to": "email"
+          },
+          "button2": {
+            "text": "How she works",
+            "to": "about"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "prints",
+      "nav": "Prints",
+      "title": "Prints by Ines Falk: sizes and prices",
+      "description": "Every photograph of the series Fronts as a print on cotton paper, signed on the back. Three sizes, framed or not, sent flat.",
+      "sections": [
+        {
+          "kind": "text",
+          "title": "Prints",
+          "text": "Every picture of the series is available as a print on heavy cotton paper, signed on the back. It takes about ten days, because each one is printed when you order it."
+        },
+        {
+          "kind": "table",
+          "id": "sizes",
+          "title": "Sizes and prices",
+          "columns": [
+            "Size",
+            "Print",
+            "Framed in oak"
+          ],
+          "rows": [
+            [
+              "30 × 40 cm",
+              "£90",
+              "£165"
+            ],
+            [
+              "50 × 70 cm",
+              "£160",
+              "£270"
+            ],
+            [
+              "70 × 100 cm",
+              "£290",
+              "£460"
+            ]
+          ],
+          "note": "Sent flat in a box, not rolled. Postage is included within the country.",
+          "button": {
+            "text": "Order by email",
+            "to": "email"
+          }
+        },
+        {
+          "kind": "faq",
+          "title": "Before you order",
+          "items": [
+            {
+              "q": "Which size for above a sofa?",
+              "a": "The largest one, or two medium ones side by side. Cut paper to the size, tape it to the wall and live with it for a day."
+            },
+            {
+              "q": "Can I send it back?",
+              "a": "Yes, within 14 days, if the corners are still sharp."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "about",
+      "nav": "About",
+      "title": "About Ines Falk and how a commission works",
+      "description": "How Ines Falk works: one visit without a camera, one morning with it. What a commission costs and how to reach the studio.",
+      "sections": [
+        {
+          "kind": "story",
+          "title": "First without a camera",
+          "text": "Ines visits a house once without a camera, at the hour when the sun reaches the front. She comes back on another day for the picture.\n\nThat is why a commission takes two weeks and only one morning of your time. Cars, bins and scaffolding stay out of the frame because she waits, not because she removes them later.",
+          "photo": "stairs.jpg"
+        },
+        {
+          "kind": "menu",
+          "id": "commissions",
+          "title": "Commissions",
+          "items": [
+            {
+              "name": "One building, up to six pictures",
+              "price": "£480",
+              "text": "Visit, one morning, finished files for web and print"
+            },
+            {
+              "name": "A street or a row of houses",
+              "price": "from £900"
+            },
+            {
+              "name": "Extra picture",
+              "price": "£60"
+            }
+          ]
+        },
+        {
+          "kind": "contact",
+          "title": "The studio is in the old ferry house",
+          "text": "Visits by appointment. Letters are welcome too.",
+          "form": {
+            "fields": [
+              "name",
+              "message"
+            ],
+            "button": "Write an email"
+          }
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "text": "Photographs of house fronts.",
+    "small": "A made-up photographer. The pictures are free ones (CC0) from StockSnap and Wikimedia Commons"
   }
 }

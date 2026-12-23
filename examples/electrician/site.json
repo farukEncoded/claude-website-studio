@@ -1,10 +1,117 @@
 {
   "name": "Hollis Electric",
-  "pages": [],
+  "type": "trades",
+  "sample": true,
+  "lang": "en",
+  "look": { "style": "blueprint" },
+  "notice": { "text": "Sample: Hollis Electric is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)." },
+  "contact": {
+    "phone": "+44 1632 960155",
+    "whatsapp": "+44 7700 900155",
+    "whatsappText": "Hello, here is a photo of the problem:",
+    "email": "jobs@hollis.example",
+    "address": "3 Workshop Yard\nLittle Harbour",
+    "hours": "mon-fri 7:30-17:00, sat 9:00-12:00, sun closed",
+    "hoursNote": "No power at all? Call at any hour."
+  },
+  "nav": { "button": { "text": "Call us", "to": "phone" } },
   "photos": {
-    "work.jpg": { "alt": "An electrician at work, seen from behind", "from": "CC0, StockSnap, https://stocksnap.io/photo/electrician-electricity-3A5FXM89OG" },
-    "cables.jpg": { "alt": "Cables running into a distribution board", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5943800/free-public-domain-cc0-photo" },
-    "pliers.jpg": { "alt": "Pliers and wires on a work bench", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5937771/free-public-domain-cc0-photo" },
-    "wires.jpg": { "alt": "Loose wires on a white table", "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Wires_and_cables_(Unsplash).jpg" }
-  }
+    "work.jpg": {
+      "alt": "An electrician in a white helmet and blue overalls, seen from behind, in front of open switch cabinets",
+      "focus": "72% 40%",
+      "from": "CC0, StockSnap, https://stocksnap.io/photo/electrician-electricity-3A5FXM89OG"
+    },
+    "cables.jpg": {
+      "alt": "Loose cable ends with coloured wires, an electrician in a safety vest out of focus behind them",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5943800/free-public-domain-cc0-photo"
+    }
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Hollis Electric: electrician in Little Harbour",
+      "description": "Faults, fuse boxes, kitchens and car chargers in Little Harbour. Send a photo and get a fixed price the same day.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "Electrical work in Little Harbour",
+          "text": "Faults, fuse boxes, kitchens and car chargers. Send a photo, and you know the price before we start.",
+          "photo": "work.jpg",
+          "button": { "text": "Call us", "to": "phone" },
+          "button2": { "text": "Send a photo", "to": "whatsapp" }
+        },
+        {
+          "kind": "features",
+          "id": "services",
+          "nav": "Services",
+          "title": "What people call us for",
+          "items": [
+            { "title": "The light is gone", "text": "One room or the whole house. We find the fault first and talk about new parts later." },
+            { "title": "A new kitchen", "text": "Lines for the oven, the hob and enough sockets where the kettle will stand." },
+            { "title": "A charger for the car", "text": "We check what your supply can carry, then fit the charger and register it." },
+            { "title": "An old fuse box", "text": "Out with the ceramic fuses, in with a box that switches off in time. Done in one day." },
+            { "title": "Before you buy a house", "text": "One hour, every room, a list of what is safe, what is old and what it would cost." },
+            { "title": "One more socket", "text": "Small jobs are fine. We collect them and do them on Fridays." }
+          ]
+        },
+        {
+          "kind": "steps",
+          "title": "From photo to finished",
+          "items": [
+            { "title": "Send a photo", "text": "Of the fuse box and the place where something should happen." },
+            { "title": "Get a fixed price", "text": "The same day, in writing. If it takes longer, that is our problem." },
+            { "title": "We come when we said", "text": "You get a two-hour slot and a message when we set off." },
+            { "title": "You get the test sheet", "text": "Every job ends with a measurement, and you keep the paper." }
+          ]
+        },
+        {
+          "kind": "story",
+          "title": "We label what we find",
+          "text": "Old houses here have three generations of cable in one wall. We trace each one, mark it and draw a plan you can keep.\n\nThe next electrician will thank you, even if it is not us.",
+          "photo": "cables.jpg",
+          "side": "left"
+        },
+        {
+          "kind": "table",
+          "id": "prices",
+          "nav": "Prices",
+          "title": "What it usually costs",
+          "columns": ["Job", "Price", "Included"],
+          "rows": [
+            ["Finding a fault", "£75", "the first hour and the drive"],
+            ["One more socket", "from £95", "socket, cable, closing the wall"],
+            ["New fuse box", "from £680", "box, one day, test sheet"],
+            ["Car charger", "from £890", "charger, 10 m of cable, registration"]
+          ],
+          "note": "Prices with tax. The fixed price for your job comes after we have seen a photo."
+        },
+        {
+          "kind": "faq",
+          "title": "Asked on the phone",
+          "items": [
+            {
+              "q": "Do you come at the weekend?",
+              "a": "On Saturday until noon. At night and on Sundays only when there is no power or something smells burnt."
+            },
+            {
+              "q": "Something smells burnt. What now?",
+              "a": "Switch off the main switch, leave the room, call the fire brigade if you see smoke. Then call us."
+            },
+            {
+              "q": "Do you work in old houses?",
+              "a": "Yes, most houses here are old. We say honestly when a wire has to be replaced and when it can stay."
+            }
+          ]
+        },
+        {
+          "kind": "contact",
+          "nav": "Contact",
+          "title": "What needs doing?",
+          "text": "Two sentences are enough. Add the photos in the chat afterwards.",
+          "form": { "fields": ["name", { "name": "street", "label": "Street" }, "message"], "button": "Send on WhatsApp" }
+        }
+      ]
+    }
+  ],
+  "footer": { "text": "We answer the phone ourselves.", "small": "A made-up electrician. Photos: free pictures (CC0) from StockSnap and rawpixel" }
 }

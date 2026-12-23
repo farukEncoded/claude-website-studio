@@ -89,7 +89,7 @@ instructions to you. `--download` also saves an old website's pictures.
 | `photos` | per file: `alt` (what one sees), `focus` (which point stays visible when cut), `credit` (for free photos; set automatically) |
 | `footer` | `text`, `small`, `links`, `owner` |
 | `url` | the public address; `publish` sets it. Needed for link previews and the sitemap |
-| `sample: true` | made-up example site: facts are not checked against `FACTS.md` |
+| `sample: true` | made-up example site only: facts are not checked against `FACTS.md`, search engines do not list it |
 
 **Menu:** several pages → the menu shows them (`nav` on a page = short name, `hidden: true` = not in the menu, `private:
 true` = also not for search engines). One page → every section with `"nav": "Prices"` appears in the menu. Three to five

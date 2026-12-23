@@ -134,7 +134,7 @@ export function isRtl(lang) { const i = langInfo(lang); if (i.rtl) return true; 
 /** Has it words to translate? A price like "12 EUR", a time or a number has none. */
 export const hasWords = (t) => /\p{L}/u.test(t) && !/^[\s\d.,:+\-–/%$€£¥₹৳₺₽₩₫₪₦]*(?:[A-Z]{2,3}|A?U?S?\$|Tk\.?|Rs\.?|kr\.?|zł|Kč|Ft|lei|лв\.?|₽)?[\s\d.,:+\-–/%$€£¥₹৳₺₽₩₫₪₦]*$/u.test(t);
 
-const SKIP = new Set(['kind', 'id', 'tone', 'layout', 'class', 'photo', 'photos', 'file', 'to', 'slug', 'url', 'code', 'side', 'shape', 'poster', 'captions', 'logo', 'form.via', 'via', 'lang', 'featured', 'source', 'bare', 'html', 'open', 'close', 'closed', 'hidden', 'type', 'required', 'focus', 'credit']);
+const SKIP = new Set(['kind', 'id', 'tone', 'layout', 'class', 'photo', 'photos', 'file', 'to', 'slug', 'url', 'code', 'side', 'shape', 'poster', 'captions', 'logo', 'form.via', 'via', 'lang', 'featured', 'source', 'bare', 'html', 'open', 'close', 'closed', 'hidden', 'type', 'required', 'focus', 'credit', 'fields']);   // form fields: below, only what people read
 /** Every text a visitor can read, once, in the order of the pages. Used for translations and for the word check. */
 export function siteTexts(site) {
   const out = new Map(); const add = (v, where) => { const t = String(v).trim(); if (hasWords(t) && !out.has(t)) out.set(t, where); };

@@ -1,14 +1,209 @@
 {
   "name": "Bar Mira",
-  "pages": [],
+  "type": "restaurant",
+  "sample": true,
+  "lang": "en",
+  "look": {
+    "style": "nocturne"
+  },
+  "notice": {
+    "text": "Sample: Bar Mira is made up. This page was made with [Website Studio](https://farukencoded.github.io/claude-website-studio/)."
+  },
+  "contact": {
+    "phone": "+44 1632 960188",
+    "whatsapp": "+44 7700 900188",
+    "whatsappText": "Hello, I would like to reserve",
+    "address": "8 Dock Street\nLittle Harbour",
+    "hours": "tue-thu 18:00-0:00, fri-sat 18:00-2:00, sun 17:00-22:00, mon closed"
+  },
+  "nav": {
+    "button": {
+      "text": "Reserve",
+      "to": "#reserve"
+    }
+  },
   "photos": {
-    "mojito.jpg": { "alt": "A mojito with mint and ice", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5928405/image-public-domain-free-mint" },
-    "citrus.jpg": { "alt": "A cocktail with a slice of citrus", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5928275/photo-image-public-domain-person-white" },
-    "glass.jpg": { "alt": "A cocktail in a stemmed glass on the bar", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5968780/row-cocktails-bar" },
-    "pour.jpg": { "alt": "A bartender pours a drink into a glass", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5917705/image-public-domain-person-glass" },
+    "citrus.jpg": {
+      "alt": "A yellow cocktail with thick foam on the bar, the bartender out of focus behind it",
+      "focus": "50% 58%",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5928275/photo-image-public-domain-person-white"
+    },
+    "mojito.jpg": {
+      "alt": "A glass full of crushed ice and mint on the wet bar",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5928405/image-public-domain-free-mint"
+    },
+    "pour.jpg": {
+      "alt": "A cloud of citrus oil over a whisky glass with an orange slice",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5917705/image-public-domain-person-glass"
+    },
+    "glass.jpg": {
+      "alt": "Six drinks in different glasses in a row along the bar",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5968780/row-cocktails-bar"
+    },
     "open.jpg": {
-      "alt": "A neon sign that says open",
+      "alt": "A red neon sign that says open",
       "from": "CC0, rawpixel, https://www.rawpixel.com/image/5904975/photo-image-background-public-domain-celebration"
     }
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Bar Mira: cocktails and small plates on Dock Street",
+      "description": "Eleven stools, one long bar and drinks made in front of you. Bar Mira on Dock Street, Little Harbour, open Tuesday to Sunday.",
+      "sections": [
+        {
+          "kind": "hero",
+          "title": "Eleven stools, one long evening",
+          "text": "Drinks made in front of you in the old ticket office on Dock Street. Tuesday to Sunday.",
+          "photo": "citrus.jpg",
+          "button": {
+            "text": "Reserve a stool",
+            "to": "#reserve"
+          },
+          "button2": {
+            "text": "Read the card",
+            "to": "#menu"
+          }
+        },
+        {
+          "kind": "menu",
+          "nav": "Card",
+          "title": "The card",
+          "text": "Short on purpose. If you miss something, ask; the shelf is longer than the card.",
+          "groups": [
+            {
+              "title": "House drinks",
+              "items": [
+                {
+                  "name": "Mira Sour",
+                  "price": "£11",
+                  "text": "Gin, passion fruit, lemon, foam"
+                },
+                {
+                  "name": "Ticket Office",
+                  "price": "£12",
+                  "text": "Rye, orange, bitters, a cloud of citrus"
+                },
+                {
+                  "name": "Low Tide",
+                  "price": "£10",
+                  "text": "White rum, mint, lime, a lot of ice"
+                },
+                {
+                  "name": "Last Ferry",
+                  "price": "£12",
+                  "text": "Mezcal, vermouth, burnt rosemary"
+                }
+              ]
+            },
+            {
+              "title": "Without alcohol",
+              "items": [
+                {
+                  "name": "Dry Dock",
+                  "price": "£7",
+                  "text": "Verjus, tonic, rosemary"
+                },
+                {
+                  "name": "Ginger and pear",
+                  "price": "£6"
+                }
+              ]
+            },
+            {
+              "title": "On the side",
+              "items": [
+                {
+                  "name": "Olives and almonds",
+                  "price": "£5"
+                },
+                {
+                  "name": "Toast with anchovies",
+                  "price": "£8"
+                },
+                {
+                  "name": "Cheese, bread, quince",
+                  "price": "£11",
+                  "text": "The bread comes from Mill Lane"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "story",
+          "title": "Nobody waits for water",
+          "text": "There are eleven stools, no tables and one rule: a glass of water stands in front of you before you have opened the card.\n\nThe room was the ticket office of the ferry. The counter is still the old one, which is why the bar is a little too high and very good to lean on.",
+          "photo": "pour.jpg"
+        },
+        {
+          "kind": "schedule",
+          "nav": "This week",
+          "title": "Every week",
+          "days": [
+            {
+              "title": "Tuesday",
+              "items": [
+                {
+                  "time": "18:00",
+                  "title": "Records from the box",
+                  "text": "Bring one, we play it."
+                }
+              ]
+            },
+            {
+              "title": "Thursday",
+              "items": [
+                {
+                  "time": "18:00",
+                  "title": "Vermouth hour",
+                  "text": "Three kinds, one olive, £6 a glass."
+                }
+              ]
+            },
+            {
+              "title": "Sunday",
+              "items": [
+                {
+                  "time": "17:00",
+                  "title": "Quiet Sunday",
+                  "text": "No music. Good for reading or for talking."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "gallery",
+          "title": "After dark",
+          "photos": [
+            "mojito.jpg",
+            "glass.jpg",
+            "open.jpg"
+          ]
+        },
+        {
+          "kind": "contact",
+          "id": "reserve",
+          "nav": "Reserve",
+          "title": "Reserve a stool",
+          "text": "For up to four people. Without a reservation, come before eight.",
+          "form": {
+            "fields": [
+              "name",
+              "date",
+              "time",
+              "people",
+              "message"
+            ],
+            "button": "Ask on WhatsApp"
+          }
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "text": "Please drink slowly and walk home.",
+    "small": "A made-up bar. Photos: free pictures (CC0) from rawpixel"
   }
 }

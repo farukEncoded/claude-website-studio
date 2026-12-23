@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SKILL_DIR, UserError, loadPreset, nearest } from './util.mjs';
-import { contrast, inkOn, luminance, mix, parseHex, readableOn } from './colors.mjs';
+import { contrast, follow, inkOn, luminance, mix, parseHex, readableOn } from './colors.mjs';
 
 let cache;
 export const allLooks = () => (cache ||= loadPreset('looks').looks);
@@ -28,7 +28,8 @@ function tone(bg, { fg, accent, surface }) {
 /** Colours for a look with the person's own accent. Any accent works: it is only used where it can be read. */
 export function palette(look, accent, own = {}) {
   const a = parseHex(accent) ? accent : look.accent;
-  const paper = own.paper || look.paper; const ink = own.ink || look.ink; const deep = own.deep || look.deep; const tint = own.tint || look.tint;
+  const goes = (c) => (look.dark || c === look.ink ? c : follow(c, look.accent, a));      // a wine-red footer does not stay when the buttons turn green
+  const paper = own.paper || look.paper; const ink = own.ink || look.ink; const deep = own.deep || goes(look.deep); const tint = own.tint || goes(look.tint);
   const onAccent = inkOn(a, luminance(ink) < luminance(paper) ? ink : paper, '#FFFFFF');
   const onDeep = inkOn(deep, ink, '#FFFFFF');
   const tones = {
@@ -47,7 +48,7 @@ export function palette(look, accent, own = {}) {
 }
 
 export function paletteCss(p) {
-  const vars = (t) => `--bg:${t.bg};--fg:${t.fg};--mu:${t.mu};--ac:${t.ac};--ln:${t.ln};--sf:${t.sf};--bt:${t.bt};--bt-fg:${t.btfg}`;
+  const vars = (t) => `--bg:${t.bg};--fg:${t.fg};--mu:${t.mu};--ac:${t.ac};--ln:${t.ln};--sf:${t.sf};--bt:${t.bt};--bt-fg:${t.btfg};color-scheme:${luminance(t.bg) < 0.2 ? 'dark' : 'light'}`;
   return `:root{--accent:${p.accent};--on-accent:${p.onAccent};--paper:${p.paper};--ink:${p.ink};--deep:${p.deep};--tint:${p.tint}}\n`
     + `:root,.t-plain{${vars(p.tones.plain)}}\n.t-tint{${vars(p.tones.tint)}}\n.t-accent{${vars(p.tones.accent)}}\n.t-dark{${vars(p.tones.dark)}}\n`;
 }
