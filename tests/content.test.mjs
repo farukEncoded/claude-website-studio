@@ -17,10 +17,10 @@ import { guessType, skeleton, siteTypes } from '../skills/website-studio/scripts
 import { dnsHelp, secretsIn } from '../skills/website-studio/scripts/lib/publish.mjs';
 import { address, isAddress } from '../skills/website-studio/scripts/lib/pictures.mjs';
 import { factsIn } from '../skills/website-studio/scripts/lib/context.mjs';
-import { canUseProxy, clone, loadPreset, nearest, parseArgs, proxyEnv, restart, slugify } from '../skills/website-studio/scripts/lib/util.mjs';
+import { canUseProxy, clone, loadPreset, nearest, parseArgs, proxyEnv, restart, slugify, dropFolder } from '../skills/website-studio/scripts/lib/util.mjs';
 import { everything } from './everything.mjs';
 
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-content-')); test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-content-')); test.after(() => dropFolder(TMP, { patience: 8000 }));
 const said = (site) => prepare(site, TMP).problems.map((p) => `${p.level} ${p.where}: ${p.what}`);
 
 test('the sample with every section has nothing to complain about', () => { assert.deepEqual(said(everything()), []); });

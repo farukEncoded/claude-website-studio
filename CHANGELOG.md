@@ -13,4 +13,5 @@ First release.
 - Free photos with their credit line; photos, films and drawings of your own lose hidden data such as the place where they were made.
 - Publishes on GitHub Pages after your yes, with your own domain if you have one; or packs a ZIP for any web host.
 - Never invents prices, reviews or numbers: what nobody confirmed is listed before publishing.
+- Works on your computer (Windows, macOS, Linux) and in Claude Code's cloud sessions, where it names every address the network settings block. The cloud was tried on a stand-in with the same limits, not yet in a live session.
 - Tells you when a new version is out; "update", "later", "skip", "download it fresh" and "go back" all work.

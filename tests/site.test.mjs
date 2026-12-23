@@ -8,13 +8,14 @@ import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { dropFolder } from '../skills/website-studio/scripts/lib/util.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ws-site-'))); const HOME = path.join(TMP, 'home');
 fs.mkdirSync(HOME, { recursive: true }); fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify({ version: 1, defaults: { outputDir: path.join(HOME, 'Websites') } })); Object.assign(process.env, { WEBSITE_STUDIO_HOME: HOME, WEBSITE_STUDIO_OFFLINE: '1', STUDIO_NO_UPDATE_CHECK: '1' });
 const { findBrowser, withBrowser } = await import('../skills/website-studio/scripts/lib/browser.mjs'); const { checkPages, countOf } = await import('../skills/website-studio/scripts/lib/check.mjs'); const { serve } = await import('../skills/website-studio/scripts/lib/serve.mjs');
 const { buildSite } = await import('../skills/website-studio/scripts/lib/build.mjs'); const { readSite, writeSite } = await import('../skills/website-studio/scripts/lib/content.mjs'); const { unzip } = await import('../skills/website-studio/scripts/lib/zip.mjs'); const { picture, writeEverything } = await import('./everything.mjs'); const { writeOldSite } = await import('./old-site.mjs');
 const skip = !findBrowser() && !process.env.CI ? 'no browser on this computer' : false;
-test.after(() => fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5 }));
+test.after(() => dropFolder(TMP, { patience: 8000 }));
 
 /** The command line, as Claude uses it. */
 function site(...args) {

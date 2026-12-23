@@ -136,13 +136,15 @@ class Page {
   async close() { await this.conn.send('Target.closeTarget', { targetId: this.targetId }).catch(() => {}); }
 }
 
+/** Not wanted here. AutofillServerCommunication would ask Google about every form on the page that is open. */
+const OFF = 'Translate,OptimizationHints,MediaRouter,CalculateNativeWinOcclusion,AutofillServerCommunication';
 const running = new Set();
 process.on('exit', () => { for (const c of running) { try { c.kill(); } catch { /* already gone */ } } });
 
 async function start(bin, extra) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'website-studio-'));
   const args = ['--remote-debugging-port=0', `--user-data-dir=${profile}`, /headless/i.test(path.basename(bin)) ? '--headless' : '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
-    '--disable-background-networking', '--disable-component-update', '--disable-sync', '--disable-default-apps', '--hide-scrollbars', '--mute-audio', '--force-color-profile=srgb', '--disable-features=Translate,OptimizationHints,MediaRouter,CalculateNativeWinOcclusion', ...extra, 'about:blank'];
+    '--disable-background-networking', '--disable-component-update', '--disable-sync', '--disable-default-apps', '--hide-scrollbars', '--mute-audio', '--force-color-profile=srgb', `--disable-features=${OFF}`, ...extra, 'about:blank'];
   const child = spawn(bin, args, { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   running.add(child);
   let log = ''; child.stderr.on('data', (d) => { log = (log + d).slice(-4000); });

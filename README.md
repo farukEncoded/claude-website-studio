@@ -65,7 +65,7 @@ Not made for: online shops with a cart, logins, booking systems. It links to the
 | Place | |
 |---|---|
 | Claude Code on Windows, macOS or Linux | Everything |
-| Claude Code in the cloud | Not tested yet. Put `skills/website-studio` in your repository's `.claude/skills/` |
+| Claude Code in the cloud (claude.ai/code, phone) | Everything, with the same line as above; the site goes online through your repository. Free photos and old websites need your OK in the network settings. Tried on a stand-in with the same limits, not yet in a live session |
 | Claude app or claude.ai, without Claude Code | Words, plan and structure. Building and checking a site needs Claude Code on a computer |
 
 ## Install
@@ -142,7 +142,8 @@ You see the plan first. No account and no key are needed to make a site. Setting
 
 **What leaves your computer:** to build a site it fetches the fonts of its look from Google Fonts, once, and stores them in
 the site; search words for free photos go to Openverse and Wikimedia Commons; once a day it asks GitHub for the newest
-version number. Your website goes online only when you say yes to the plan it shows you. Photos, films and drawings go in
+version number. The browser in the background has an empty profile; like every browser it contacts its maker when it starts.
+Your website goes online only when you say yes to the plan it shows you. Photos, films and drawings go in
 without what phones and programs hide in them: the place, the camera, names and notes.
 
 ## Hosting

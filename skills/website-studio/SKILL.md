@@ -36,6 +36,7 @@ recommended answer, pictures to approve, a finished website. Talk about their we
 |---|---|
 | `ready`, `missing` | `false` → **Setup**, then carry on with what they asked. `node` not found → Setup step 0 |
 | `look` | `false` → no browser for pictures and checks yet: Setup. Sites can still be written and built |
+| `cloud` | The session runs on a computer that is taken away afterwards: read `references/setup.md` → In the cloud |
 | `firstRun` | Greet them: **Welcome** |
 | `defaults` | Their "(Recommended)" answers. `mode: "fast"` → ask nothing you can sensibly assume; say your assumptions in one line and go |
 | `couldAdd` | What one small step would add. Mention it only when this site needs it |

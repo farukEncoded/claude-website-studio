@@ -11,9 +11,10 @@ import { imageInfo } from '../skills/website-studio/scripts/lib/images.mjs';
 import { cleaned, withoutHiddenData } from '../skills/website-studio/scripts/lib/hidden.mjs';
 import { findBrowser, withBrowser } from '../skills/website-studio/scripts/lib/browser.mjs';
 import { unzip } from '../skills/website-studio/scripts/lib/zip.mjs';
+import { dropFolder } from '../skills/website-studio/scripts/lib/util.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)); const FIXTURES = path.join(HERE, 'fixtures'); const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ws-hidden-')));
-test.after(() => fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5 }));
+test.after(() => dropFolder(TMP, { patience: 8000 }));
 const MARKS = ['SECRETPHONE', 'Model 9', 'SECRETXMP', 'GPSLat', 'Secretname', 'SECRETCOMMENT', 'private note', 'SECRETTRACK', '48.858'];
 const left = (buf) => MARKS.filter((m) => buf.includes(m)); const files = fs.readdirSync(FIXTURES); const load = (f) => fs.readFileSync(path.join(FIXTURES, f));
 const LOGO = Buffer.from(`<?xml version="1.0" encoding="ISO-8859-1"?>\n<!-- Secretname, private note -->\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="i" xmlns:sodipodi="s" width="120" height="40" inkscape:export-filename='/home/Secretname/logo.png' sodipodi:docname="Secretname.svg"><sodipodi:namedview id="n"><inkscape:grid type="xygrid" /></sodipodi:namedview><metadata>Secretname</metadata><metadata/><g inkscape:label="Secretname"><text x="8" y="26">Caf\u00e9</text></g></svg>`, 'latin1');

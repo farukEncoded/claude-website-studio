@@ -27,8 +27,14 @@ the README, or the live samples: https://farukencoded.github.io/claude-website-s
 Where are you running?
 
 - **Claude Code on their computer:** go on with step 2.
-- **Claude Code in the cloud, working in a repository:** copy `skills/website-studio` into the repository's
-  `.claude/skills/` and commit it if they agree. Say that this setup is not tested yet.
+- **Claude Code in the cloud** (claude.ai/code or the phone app, working in a repository): one line, run in the main folder of
+  that repository, brings the skill:
+
+  `curl -fsSL https://raw.githubusercontent.com/farukEncoded/claude-website-studio/main/install.sh | bash -s -- --skill-only --no-claude --target .claude/skills`
+
+  Go on with step 3; the folder is `.claude/skills/website-studio`. Offer to commit it, then the next session has it too. Read
+  `references/setup.md` → *In the cloud* first: some addresses need the person's OK there, and the site goes online through
+  their repository.
 - **The Claude app without a computer** (claude.ai, phone): you cannot install it for them. Give them these steps:
   download [website-studio.zip](https://github.com/farukEncoded/claude-website-studio/releases/latest/download/website-studio.zip),
   then in Claude open **Plugins** (or **Customize → Skills**), choose **Add → Upload** and pick the file. Say that there it

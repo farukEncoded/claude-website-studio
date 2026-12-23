@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dropFolder } from '../skills/website-studio/scripts/lib/util.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); const TMP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'ws-publish-'))); const HOME = path.join(TMP, 'home'); const HUB = path.join(TMP, 'hub'); const BIN = path.join(TMP, 'bin');
 for (const d of [HOME, HUB, BIN]) fs.mkdirSync(d); fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify({ version: 1, defaults: { outputDir: path.join(HOME, 'Websites') } })); process.env.WEBSITE_STUDIO_HOME = HOME;
@@ -16,7 +17,7 @@ const GH = path.join(BIN, process.platform === 'win32' ? 'gh.exe' : 'gh'); if (p
 const ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toUpperCase() !== 'PATH'));
 Object.assign(ENV, { PATH: BIN + path.delimiter + process.env.PATH, GH_STAND_IN: HUB, NODE_OPTIONS: `--require "${path.join(ROOT, 'tests', 'gh-stand-in.cjs').replace(/\\/g, '/')}"`, WEBSITE_STUDIO_OFFLINE: '1', STUDIO_NO_UPDATE_CHECK: '1', GIT_CONFIG_COUNT: '3', GIT_CONFIG_KEY_1: 'commit.gpgsign', GIT_CONFIG_VALUE_1: 'true', GIT_CONFIG_KEY_2: 'core.excludesFile', GIT_CONFIG_VALUE_2: path.join(TMP, 'my-ignore-list').replace(/\\/g, '/'), GIT_CONFIG_KEY_0: `url.${pathToFileURL(path.join(HUB, 'remote')).href}/.insteadOf`, GIT_CONFIG_VALUE_0: 'https://github.com/' });
 fs.writeFileSync(path.join(TMP, 'my-ignore-list'), 'assets/\n*.xml\n');      // the person's own git settings must not stop or thin out an upload
-test.after(() => fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5 }));
+test.after(() => dropFolder(TMP, { patience: 8000 }));
 
 function site(...args) {
   return new Promise((resolve) => {

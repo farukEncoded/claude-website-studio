@@ -18,14 +18,14 @@ says() {      # says <words> <command>: the answer must hold these words
   if grep -Fq -- "$want" <<<"$said"; then echo "ok   $*: $want"; else echo "FAIL $*: no \"$want\" in:"; tail -n 8 <<<"$said"; bad=1; fi
 }
 echo; echo "== what it says here"
-says 'taken away afterwards' start
+WEBSITE_STUDIO_HOME=/tmp/another says 'taken away afterwards' start
 says 'the network settings here do not allow' photos search bakery
 says 'the network settings here do not allow example.com' context https://example.com
 says '"changed": true' update --fresh --yes --json
 
 echo; echo "== a website"
 node /repo/tests/real/first-site.mjs "$skill" "$PWD/try" || bad=1
-cp -r try/report/. /results/ 2>/dev/null || true
+cp -r try/report/. /results/ 2>/dev/null || true; chmod -R a+rX /results
 node "$cli" new "Cloud Bakery" --type local --json | tee /tmp/new.json | head -c 300; echo
 if grep -q '"dir": "/work/websites/' /tmp/new.json; then echo "ok   new websites go into the repository"; else echo "FAIL a new website went somewhere else"; bad=1; fi
 says 'Settings → Pages' publish try/corner-bakery --to github --yes
