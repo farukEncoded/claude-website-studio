@@ -22,7 +22,7 @@ const get = (what) => GET[what][process.platform] || GET[what].linux;
 
 async function browserCheck() {
   const found = findBrowser(); const unlocks = 'Pictures of every page, the check on phone, tablet and computer, smaller photos';
-  if (!found) return { id: 'browser', label: 'A browser for pictures and checks', level: 'wanted', status: 'missing', detail: 'No Chrome, Edge or Chromium found', unlocks, fix: `${run('setup --yes')} (free, about 100 MB, only for this skill), or install Google Chrome` };
+  if (!found) return { id: 'browser', label: 'A browser for pictures and checks', level: 'wanted', status: 'missing', detail: 'No Chrome, Edge or Chromium found', unlocks, fix: `${run('setup --yes')} (free, about 130 MB, only for this skill), or install Google Chrome` };
   try {
     const used = await withBrowser(async (b) => { const p = await b.page({ width: 300, height: 200 }); try { return (await p.evaluate(() => 6 * 7)) === 42 && b; } finally { await p.close(); } });
     if (used) return { id: 'browser', label: 'A browser for pictures and checks', level: 'wanted', status: 'ok', detail: `${used.name} (${used.path})`, unlocks };

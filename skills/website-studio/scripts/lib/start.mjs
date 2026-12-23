@@ -11,7 +11,7 @@ import { patchState, readState, skillInfo, updateOffer } from './update.mjs';
 export function capabilities(ready) {
   const can = ['Make a finished website from a few sentences, a price list, photos or an old website', 'Change words, prices, photos, colours or the whole look in seconds, and undo it']; const add = [];
   if (ready.look) can.push('Look at every page on phone, tablet and computer, and repair what visitors could not read or use', 'Check a website or an app that is already there and say what to improve');
-  else add.push({ what: 'A browser for pictures and checks', why: 'So every page is looked at before you see it', cost: 'free, about 100 MB', run: 'setup --yes' });
+  else add.push({ what: 'A browser for pictures and checks', why: 'So every page is looked at before you see it', cost: 'free, about 130 MB', run: 'setup --yes' });
   can.push('Write a site in several languages, also right to left', 'Find free photos that a business may use');
   if (ready.github) can.push('Publish for free on GitHub Pages, or pack a ZIP for any web host'); else { can.push('Pack a ZIP for any web host'); add.push({ what: 'Publish for free on GitHub Pages', why: 'The site goes online with one yes', cost: 'free GitHub account, about 5 minutes', run: 'doctor' }); }
   return { can, add: add.slice(0, 2) };

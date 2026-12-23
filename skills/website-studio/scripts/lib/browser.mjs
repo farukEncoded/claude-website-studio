@@ -161,7 +161,7 @@ function dropProfile(dir) { for (let i = 0; i < 3; i++) { try { fs.rmSync(dir, {
 /** Start a browser in the background. Always call `close()`; `withBrowser` does it for you. */
 export async function launch() {
   const all = findBrowsers();
-  if (!all.length) throw new UserError('No Chrome, Edge or Chromium was found on this computer.', 'Run: site.mjs setup --yes   (downloads a small one, about 100 MB, just for this)');
+  if (!all.length) throw new UserError('No Chrome, Edge or Chromium was found on this computer.', 'Run: site.mjs setup --yes   (downloads a small one, about 130 MB, just for this)');
   let s = null; let b = null; const why = [];
   for (b of all.slice(0, 3)) {
     // Containers and some Linux systems do not allow the browser's own sandbox. The pages opened here are the person's own.

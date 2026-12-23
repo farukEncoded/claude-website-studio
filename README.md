@@ -134,7 +134,7 @@ Your defaults and websites stay. Plugin users can also use `/plugin` → Install
 | Part | For | When |
 |---|---|---|
 | Node.js 22 or newer | running it | if missing |
-| A Chromium browser | pictures and checks | only if there is no Chrome, Edge, Brave or Chromium; then a small one of about 100 MB |
+| A Chromium browser | pictures and checks | only if there is no Chrome, Edge, Brave or Chromium; then a small one of about 130 MB |
 | git and [GitHub CLI](https://cli.github.com) | publishing on GitHub Pages | only if you want that |
 
 You see the plan first. No account and no key are needed to make a site. Settings live in `~/.website-studio/`, websites in

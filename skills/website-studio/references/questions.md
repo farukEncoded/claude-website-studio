@@ -170,7 +170,7 @@ After the first finished website, ask once in chat whether to keep its language,
 
 ```json
 {"questions":[{"question":"Get a small browser for pictures and checks?","header":"Setup","multiSelect":false,"options":[
- {"label":"Yes, get it (Recommended)","description":"Google's small Chrome, about 100 MB, free, only in the skill's folder"},
+ {"label":"Yes, get it (Recommended)","description":"Google's small Chrome, about 130 MB, free, only in the skill's folder"},
  {"label":"I'll install Chrome","description":"From google.com/chrome; then we go on"},
  {"label":"Without","description":"The website gets built, but nobody has looked at it before you do"}]}]}
 ```

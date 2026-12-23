@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: real-site-${{ github.ref }}
+  group: real-site-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -104,7 +104,9 @@ jobs:
           ls -la "$HOME/.claude/skills" "$HOME/.agents/skills"
           node "$HOME/.claude/skills/website-studio/scripts/site.mjs" version --json | tee version.json
           grep -q '"installedAs": "npx-skills"' version.json
+          echo damaged > "$HOME/.agents/skills/website-studio/SKILL.md"
           node "$HOME/.claude/skills/website-studio/scripts/site.mjs" update --fresh --yes --json
+          grep '^name: website-studio$' "$HOME/.claude/skills/website-studio/SKILL.md"
           node "$HOME/.claude/skills/website-studio/scripts/site.mjs" version --json
       - name: From GitHub as a Claude Code plugin, then its update
         run: |
