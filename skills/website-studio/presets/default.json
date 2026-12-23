@@ -1,0 +1,12 @@
+{
+  "$comment": "Shipped defaults. A person's own defaults live in ~/.website-studio/config.json and win over these. Change them from chat: node scripts/site.mjs config set <key> <value>.",
+  "mode": "guided",
+  "type": "local",
+  "goal": "auto",
+  "languages": ["en"],
+  "look": { "style": "auto", "accent": "", "motion": "gentle" },
+  "brand": { "name": "", "website": "", "logo": "", "colors": [], "font": "" },
+  "publish": "ask",
+  "outputDir": "~/Websites",
+  "updates": "ask"
+}

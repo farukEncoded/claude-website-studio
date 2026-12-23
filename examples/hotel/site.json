@@ -1,0 +1,17 @@
+{
+  "name": "Hotel Marsa",
+  "pages": [],
+  "photos": {
+    "pool.jpg": { "alt": "A pool with palm trees in the evening light", "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-resort-CPFJYMYEQH" },
+    "lounge.jpg": { "alt": "Armchairs in the hotel lounge", "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-lounge-904EAD50B0" },
+    "sign.jpg": { "alt": "A sign that says hotel on a house wall", "from": "CC0, StockSnap, https://stocksnap.io/photo/hotel-sign-1FDAA51CC0" },
+    "sea.jpg": {
+      "alt": "Someone in an infinity pool looks out over the sea",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Endless_Water_(Unsplash).jpg"
+    },
+    "evening.jpg": {
+      "alt": "Palm trees and the pool under a red evening sky",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Negombo_Beach_resort_pool_(Unsplash).jpg"
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "$comment": "What kinds of websites there are: which sections fit (in order), which looks suit, what must be asked. `write` tells the writer what belongs in a section; it never reaches the page. bar: call, WhatsApp and directions at the thumb on phones.",
+  "types": {
+    "local": {
+      "name": "Shop or local service", "examples": "bakery, hairdresser, florist, café, repair shop, salon",
+      "words": ["bakery", "hairdresser", "barber", "salon", "florist", "shop", "store", "ice cream", "butcher", "tailor", "laundry", "pet", "bookshop", "boutique", "spa", "nails", "market"],
+      "looks": ["corner", "almanac", "ledger"], "button": "whatsapp", "bar": true,
+      "ask": ["what is sold or done, with prices", "address and opening hours", "phone or WhatsApp", "3 to 10 photos"],
+      "sections": [
+        { "kind": "hero", "write": "Title: what people get here, in the words of a customer (not \"Welcome\"). Text: where it is and what makes a visit easy. Button: the one thing visitors should do." },
+        { "kind": "features", "write": "Three true reasons to come here, each with a detail only this place can say." },
+        { "kind": "menu", "write": "Products or services with prices, grouped the way people ask for them. Real prices only." },
+        { "kind": "story", "write": "Who runs it and since when, as they would tell it at the counter. One photo of people or the place." },
+        { "kind": "gallery", "write": "4 to 9 real photos." },
+        { "kind": "visit", "write": "Title only; address, directions and hours come from contact." },
+        { "kind": "cta", "write": "The same next step as in the first screen, in other words." }
+      ]
+    },
+    "restaurant": {
+      "name": "Restaurant, café or bar", "examples": "restaurant, pizzeria, cocktail bar, food truck, café",
+      "words": ["restaurant", "pizza", "pizzeria", "cafe", "café", "coffee", "bar", "cocktail", "bistro", "food truck", "diner", "sushi", "grill", "tapas", "wine bar", "pub", "brewery"],
+      "looks": ["nocturne", "almanac", "corner"], "button": "contact", "bar": true,
+      "ask": ["the menu with prices", "address and opening hours", "how people reserve", "photos of food and room"],
+      "sections": [
+        { "kind": "hero", "write": "Title: the kitchen in a few words. Text: place and evening. Button: reserve." },
+        { "kind": "menu", "write": "The real menu in groups, with prices and marks such as vegan. A PDF alone is hard to read on a phone." },
+        { "kind": "story", "write": "The people in the kitchen, where the ingredients come from." },
+        { "kind": "gallery", "write": "Food, room, people: 4 to 9 photos." },
+        { "kind": "visit", "write": "Title only; the rest comes from contact." },
+        { "kind": "contact", "id": "reserve", "nav": "Reserve", "form": { "fields": ["name", "date", "time", "people", "message"] }, "write": "Title: reserve a table. The form opens WhatsApp or email with everything filled in." }
+      ]
+    },
+    "stay": {
+      "name": "Hotel, guest house or holiday flat", "examples": "guest house, small hotel, holiday flat, campsite, retreat",
+      "words": ["hotel", "guest house", "guesthouse", "hostel", "holiday", "apartment", "flat", "villa", "campsite", "camping", "retreat", "bed and breakfast", "b&b", "resort", "lodge", "cabin", "rooms"],
+      "looks": ["almanac", "atelier", "calm"], "button": "contact", "bar": true,
+      "ask": ["rooms with prices and what is included", "how to book", "address and how to get there", "photos of rooms and surroundings"],
+      "sections": [
+        { "kind": "hero", "write": "Title: the place and the feeling of waking up there. Text: where, how far from what. Button: ask for dates." },
+        { "kind": "cards", "id": "rooms", "nav": "Rooms", "write": "Each room: photo, beds, size, price from." },
+        { "kind": "features", "write": "What guests get: breakfast, parking, beach, with distances and times." },
+        { "kind": "gallery", "write": "Rooms, view, breakfast, surroundings." },
+        { "kind": "faq", "write": "Arrival, children, pets, cancellation, parking." },
+        { "kind": "visit", "write": "Title only; the rest comes from contact." },
+        { "kind": "contact", "nav": "Book", "form": { "fields": ["name", { "name": "from", "type": "date", "label": "From" }, { "name": "to", "type": "date", "label": "To" }, "people", "message"] }, "write": "Title: ask for your dates." }
+      ]
+    },
+    "health": {
+      "name": "Practice or care", "examples": "dentist, doctor, physiotherapist, vet, therapist, care service",
+      "words": ["dentist", "doctor", "clinic", "physio", "physiotherapy", "vet", "veterinary", "therapist", "therapy", "care", "practice", "midwife", "optician", "pharmacy", "yoga", "massage", "psychologist"],
+      "looks": ["calm", "ledger", "corner"], "button": "phone", "bar": true,
+      "ask": ["treatments", "who works there", "hours and how to book", "what to bring to the first visit"],
+      "sections": [
+        { "kind": "hero", "write": "Title: what people come for, said calmly. Text: for whom, how soon there is a slot (only if true). Button: call or book." },
+        { "kind": "features", "nav": "Treatments", "write": "Treatments in everyday words, no promises of healing." },
+        { "kind": "steps", "write": "The first visit in 3 steps: takes away worry." },
+        { "kind": "people", "nav": "Team", "write": "Names, roles, qualifications, languages. Real portraits only." },
+        { "kind": "faq", "write": "Costs, insurance, pain, children, access." },
+        { "kind": "visit", "write": "Title only; the rest comes from contact." }
+      ]
+    },
+    "trades": {
+      "name": "Trade or craft", "examples": "electrician, plumber, painter, builder, cleaner, garage, gardener",
+      "words": ["electrician", "plumber", "builder", "painter", "carpenter", "roof", "heating", "cleaning", "garage", "mechanic", "gardener", "landscaping", "locksmith", "moving", "renovation", "solar", "construction", "handyman"],
+      "looks": ["blueprint", "signal", "ledger"], "button": "phone", "bar": true,
+      "ask": ["services and the area covered", "phone number and hours", "photos of finished work", "licences or memberships that can be shown"],
+      "sections": [
+        { "kind": "hero", "write": "Title: the job and the place, for example \"Electrical work in Springfield\". Text: what is taken on, how fast (only if true). Button: call." },
+        { "kind": "features", "nav": "Services", "write": "Services by the problem the customer has." },
+        { "kind": "steps", "write": "From call to finished work in 3 or 4 steps, with how the price is made." },
+        { "kind": "gallery", "nav": "Work", "write": "Finished work with one line each: what, where, how long." },
+        { "kind": "faq", "write": "Price of a visit, weekend, guarantee, invoice." },
+        { "kind": "contact", "write": "Title: tell us what needs doing. The form asks for a description; photos follow on WhatsApp." }
+      ]
+    },
+    "professional": {
+      "name": "Practice, consultant or agency", "examples": "lawyer, accountant, coach, consultant, agency, translator",
+      "words": ["lawyer", "accountant", "consultant", "consulting", "coach", "agency", "tax", "architect", "translator", "notary", "insurance", "finance", "marketing", "recruiting", "engineer", "advisor", "freelancer"],
+      "looks": ["ledger", "atelier", "calm"], "button": "contact",
+      "ask": ["who the clients are and what they come with", "services", "experience that can be shown", "how a first talk works"],
+      "sections": [
+        { "kind": "hero", "write": "Title: the problem that gets solved, for whom. Text: how, in one sentence. Button: book a first talk." },
+        { "kind": "features", "nav": "Services", "write": "3 to 6 services, each with the result for the client." },
+        { "kind": "steps", "write": "How working together goes, with time and price of the first step." },
+        { "kind": "story", "nav": "About", "write": "The person behind it: training, years, what they refuse to do." },
+        { "kind": "faq", "write": "Cost, duration, documents, confidentiality." },
+        { "kind": "contact", "write": "Title: an easy first step." }
+      ]
+    },
+    "portfolio": {
+      "name": "Portfolio", "examples": "photographer, designer, architect, illustrator, musician, writer, make-up artist",
+      "words": ["portfolio", "photographer", "photography", "designer", "illustrator", "artist", "musician", "band", "dj", "writer", "film", "videographer", "model", "stylist", "tattoo", "ceramics", "actor"],
+      "looks": ["atelier", "ledger", "nocturne"], "button": "contact",
+      "ask": ["6 to 20 works", "who you work for", "how to book you"],
+      "sections": [
+        { "kind": "hero", "write": "Title: name and what you make, or a sentence that shows a point of view. The best picture." },
+        { "kind": "gallery", "nav": "Work", "write": "The best work first, 6 to 20 pictures, short captions where they help." },
+        { "kind": "story", "nav": "About", "write": "Who you are, how you work, for whom." },
+        { "kind": "contact", "write": "Title: what to write to you about. Say how fast you answer only if it is true." }
+      ]
+    },
+    "product": {
+      "name": "Product, app or course", "examples": "app, software, gadget, online course, book, newsletter",
+      "words": ["app", "software", "saas", "tool", "product", "gadget", "course", "book", "newsletter", "plugin", "startup", "platform", "api", "game", "podcast", "launch"],
+      "looks": ["orbit", "signal", "ledger"], "button": "link",
+      "ask": ["who it is for and what changes for them", "a real screenshot, photo or film", "price", "where the button leads"],
+      "sections": [
+        { "kind": "hero", "write": "Title: what a person can do with it that they could not before. A real picture of it. Button: try, buy, download." },
+        { "kind": "features", "write": "3 to 6 things it does, each with an example, not adjectives." },
+        { "kind": "steps", "write": "From start to first result in 3 steps." },
+        { "kind": "plans", "nav": "Price", "write": "Real prices, what is included, how to cancel." },
+        { "kind": "faq", "write": "Data, devices, refund, support." },
+        { "kind": "cta", "write": "The same button once more, with the last worry answered." }
+      ]
+    },
+    "event": {
+      "name": "Event", "examples": "race, conference, festival, workshop, concert, open day",
+      "words": ["event", "race", "run", "marathon", "conference", "festival", "workshop", "concert", "meetup", "tournament", "fair", "exhibition", "open day", "hackathon", "camp"],
+      "looks": ["signal", "nocturne", "corner"], "button": "link",
+      "ask": ["date, start time and place", "programme", "price and how to sign up", "until when"],
+      "sections": [
+        { "kind": "hero", "write": "Title: the event. Text: date, place, for whom. Button: sign up." },
+        { "kind": "features", "write": "What people get or can choose: distances, tracks, stages." },
+        { "kind": "schedule", "nav": "Programme", "write": "Times in order; people find their part in seconds." },
+        { "kind": "plans", "nav": "Tickets", "write": "Prices, what is included, until when." },
+        { "kind": "visit", "write": "Title only; the place comes from contact." },
+        { "kind": "faq", "write": "Weather, children, food, refunds, parking." },
+        { "kind": "cta", "write": "Date once more and the sign-up button." }
+      ]
+    },
+    "party": {
+      "name": "Wedding or party", "examples": "wedding, birthday, christening, anniversary, reunion",
+      "words": ["wedding", "birthday", "christening", "baptism", "anniversary", "reunion", "party", "engagement", "bar mitzvah", "baby shower", "graduation"],
+      "looks": ["atelier", "almanac", "corner"], "button": "contact",
+      "ask": ["names, date and places", "the plan of the day", "until when guests should answer", "how private it should be"],
+      "sections": [
+        { "kind": "hero", "write": "Names and date. One photo." },
+        { "kind": "schedule", "nav": "The day", "write": "What happens when and where." },
+        { "kind": "visit", "nav": "Place", "write": "Address, parking, where to sleep." },
+        { "kind": "faq", "write": "Clothes, children, presents, food." },
+        { "kind": "contact", "id": "answer", "nav": "Answer", "form": { "fields": ["name", "people", { "name": "food", "label": "Food wishes" }, "message"] }, "write": "Title: are you coming? With the last day to answer." }
+      ],
+      "private": true
+    },
+    "nonprofit": {
+      "name": "Club, school or good cause", "examples": "sports club, church, charity, school, neighbourhood group, choir",
+      "words": ["club", "charity", "church", "mosque", "temple", "school", "kindergarten", "nonprofit", "association", "community", "volunteer", "choir", "team", "foundation", "shelter", "library", "scouts"],
+      "looks": ["almanac", "calm", "corner"], "button": "contact",
+      "ask": ["what you do and for whom", "times to join in", "how to help or donate", "contact person"],
+      "sections": [
+        { "kind": "hero", "write": "Title: what you do for whom. Button: join or help." },
+        { "kind": "features", "write": "What there is: groups, courses, help." },
+        { "kind": "schedule", "nav": "Times", "write": "When and where people meet." },
+        { "kind": "story", "nav": "About", "write": "How it began and who carries it." },
+        { "kind": "people", "write": "Contact persons with their task." },
+        { "kind": "cta", "id": "help", "nav": "Help", "write": "One clear way to help, with what it makes possible (true numbers only)." },
+        { "kind": "contact", "write": "Title: write to us." }
+      ]
+    },
+    "links": {
+      "name": "One page with links", "examples": "link in bio, digital business card, creator page",
+      "words": ["link in bio", "links", "business card", "creator", "influencer", "linktree", "vcard", "instagram page"],
+      "looks": ["corner", "signal", "atelier"], "button": "link",
+      "ask": ["name and one line about you", "the links, most important first", "one photo"],
+      "sections": [
+        { "kind": "hero", "write": "Name and one line about you." },
+        { "kind": "links", "write": "3 to 8 links, the most important first, each with words that say what happens." }
+      ]
+    },
+    "docs": {
+      "name": "Guide or documentation", "examples": "open-source project, manual, handbook, knowledge base, course notes",
+      "words": ["documentation", "docs", "guide", "manual", "handbook", "open source", "library", "wiki", "tutorial", "knowledge", "notes"],
+      "looks": ["orbit", "ledger", "blueprint"], "button": "link",
+      "ask": ["for whom", "the first thing a reader wants to do", "existing texts"],
+      "sections": [
+        { "kind": "hero", "write": "Title: what this is and what it is good for. Button: start here." },
+        { "kind": "code", "nav": "Start", "write": "The shortest way to a first result, to copy." },
+        { "kind": "features", "write": "What is in it, linked to the pages." },
+        { "kind": "faq", "write": "The questions that come up every week." }
+      ]
+    },
+    "catalogue": {
+      "name": "Small catalogue", "examples": "handmade products, second-hand goods, plants, rental, order by message",
+      "words": ["catalogue", "catalog", "products", "handmade", "crafts", "jewellery", "jewelry", "furniture", "plants", "rental", "second hand", "vintage", "clothes", "gifts", "etsy", "collection"],
+      "looks": ["corner", "ledger", "atelier"], "button": "whatsapp",
+      "ask": ["products with photo, price and one line", "how people order and pay", "delivery or pick-up"],
+      "sections": [
+        { "kind": "hero", "write": "Title: what you make or sell, with what is special about it." },
+        { "kind": "cards", "id": "products", "nav": "Products", "write": "Photo, name, one line, price. The link opens WhatsApp or a page of its own." },
+        { "kind": "steps", "nav": "How to order", "write": "Ask, pay, receive." },
+        { "kind": "faq", "write": "Delivery, returns, custom orders." },
+        { "kind": "contact", "write": "Title: ask or order." }
+      ]
+    },
+    "soon": {
+      "name": "Coming soon", "examples": "opening soon, new product, moved shop",
+      "words": ["coming soon", "opening soon", "under construction", "launching", "teaser"],
+      "looks": ["signal", "nocturne", "atelier"], "button": "contact",
+      "ask": ["what opens, when and where", "how people can hear about it"],
+      "sections": [
+        { "kind": "hero", "write": "What, where, when. Button: tell me when it opens." },
+        { "kind": "contact", "write": "Title: we write to you once, on opening day." }
+      ]
+    }
+  }
+}

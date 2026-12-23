@@ -1,0 +1,14 @@
+{
+  "name": "Bar Mira",
+  "pages": [],
+  "photos": {
+    "mojito.jpg": { "alt": "A mojito with mint and ice", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5928405/image-public-domain-free-mint" },
+    "citrus.jpg": { "alt": "A cocktail with a slice of citrus", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5928275/photo-image-public-domain-person-white" },
+    "glass.jpg": { "alt": "A cocktail in a stemmed glass on the bar", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5968780/row-cocktails-bar" },
+    "pour.jpg": { "alt": "A bartender pours a drink into a glass", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5917705/image-public-domain-person-glass" },
+    "open.jpg": {
+      "alt": "A neon sign that says open",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5904975/photo-image-background-public-domain-celebration"
+    }
+  }
+}

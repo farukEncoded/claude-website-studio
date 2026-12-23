@@ -1,0 +1,17 @@
+{
+  "name": "Gelato Lampo",
+  "pages": [],
+  "photos": {
+    "van.jpg": { "alt": "An ice cream van parked in the sun", "from": "CC0, StockSnap, https://stocksnap.io/photo/ice-cream-BQUJFWRPDT" },
+    "sprinkles.jpg": { "alt": "An ice cream cone with colourful sprinkles", "from": "CC0, StockSnap, https://stocksnap.io/photo/ice-cream-C3JEG6CBJV" },
+    "vanilla.jpg": {
+      "alt": "A vanilla cone in front of a pink wall",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/3286282/free-photo-image-ice-cream-cookie-pink"
+    },
+    "strawberry.jpg": { "alt": "Strawberry ice cream in a cup", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5917092/image-public-domain-summer-food" },
+    "three.jpg": {
+      "alt": "Three cones on a marble table around a green plant",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:My_Love_for_Ice_Cream_Knows_No_Bounds_(Unsplash).jpg"
+    }
+  }
+}

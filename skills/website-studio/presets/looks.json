@@ -1,0 +1,111 @@
+{
+  "$comment": "A look is a composition (styles/looks/<id>.css) plus the data below. fonts.load: Google Fonts css2 families, stored with the site. cw: width of an average heading letter in em, used to keep the longest word inside its column. tones: background of a section when site.json does not say (plain, tint, accent, dark). hero: composition with and without a photo (split, cover, banner, type). shapes: width / height of pictures where this look cuts them differently from base.css. standIn: font shown while the real one loads, and how much it is stretched (written by tools/stand-ins.mjs).",
+  "looks": {
+    "signal": {
+      "name": "Loud and direct", "feel": "Floods of colour, very wide heavy letters, hard edges",
+      "good": ["gym", "event", "sale", "food truck", "campaign", "club", "launch", "streetwear"],
+      "kind": "sans", "dark": false,
+      "paper": "#FFFFFF", "ink": "#0D0D0D", "deep": "#0D0D0D", "tint": "#F1F1EF", "accent": "#FF5B22",
+      "accents": ["#FF5B22", "#FFD21F", "#18B36B", "#2F6BFF"],
+      "fonts": { "head": "Archivo", "body": "Archivo", "load": ["Archivo:wdth,wght@125,800", "Archivo:wght@400..700"] }, "cw": 0.86,
+      "standIn": { "head": { "from": "Arial Bold", "size": 129.3 }, "body": { "from": "Arial", "size": 97.6 } },
+      "shapes": { "split": 0.85, "story": 0.9 },
+      "hero": { "photo": "split", "plain": "type" },
+      "tones": { "hero": "accent", "quote": "accent", "cta": "dark", "stats": "dark", "visit": "tint", "schedule": "plain", "steps": "tint" }
+    },
+    "ledger": {
+      "name": "Precise and quiet", "feel": "Swiss grid, thin rules, a column for headings, one strong colour used rarely",
+      "good": ["consultant", "agency", "architect", "portfolio", "studio", "lawyer", "accountant", "photographer", "documentation"],
+      "kind": "sans", "dark": false,
+      "paper": "#FFFFFF", "ink": "#111111", "deep": "#111111", "tint": "#F4F4F4", "accent": "#E0200F",
+      "accents": ["#E0200F", "#0047D6", "#007A4D", "#111111"],
+      "fonts": { "head": "Hanken Grotesk", "body": "Hanken Grotesk", "load": ["Hanken Grotesk:wght@400..700"] }, "cw": 0.6,
+      "standIn": { "head": { "from": "Arial Bold", "size": 94.6 }, "body": { "from": "Arial", "size": 101 } },
+      "hero": { "photo": "banner", "plain": "type" },
+      "tones": { "cta": "accent", "quote": "plain", "stats": "plain" }
+    },
+    "almanac": {
+      "name": "Printed and warm", "feel": "Like a good printed menu: old-style letters, fine double rules, dotted price lines",
+      "good": ["bakery", "cafe", "farm", "guesthouse", "crafts", "wine", "deli", "bookshop", "florist"],
+      "kind": "serif", "dark": false,
+      "paper": "#F6F8F2", "ink": "#1D2B22", "deep": "#1F3A2B", "tint": "#E6ECDD", "accent": "#C98A00",
+      "accents": ["#C98A00", "#2E6B4A", "#A63A2B", "#2F5D8A"],
+      "fonts": { "head": "Young Serif", "body": "Karla", "load": ["Young Serif", "Karla:ital,wght@0,400..700;1,400..700"] }, "cw": 0.6,
+      "standIn": { "head": { "from": "Georgia", "size": 112.9 }, "body": { "from": "Arial", "size": 101.7 } },
+      "hero": { "photo": "banner", "plain": "type" },
+      "tones": { "cta": "dark", "quote": "tint", "visit": "tint", "stats": "tint" }
+    },
+    "atelier": {
+      "name": "Elegant and visual", "feel": "Large pictures, fine high-contrast letters, a lot of space",
+      "good": ["salon", "fashion", "wedding", "jewellery", "hotel", "beauty", "interior", "gallery", "restaurant"],
+      "kind": "serif", "dark": false,
+      "paper": "#FFFFFF", "ink": "#1B1719", "deep": "#3A1420", "tint": "#F5F2F3", "accent": "#7A1F3D",
+      "accents": ["#7A1F3D", "#1F4B45", "#8A6A2F", "#22324F"],
+      "fonts": { "head": "Bodoni Moda", "body": "Jost", "load": ["Bodoni Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600", "Jost:wght@300..600"] }, "cw": 0.58,
+      "standIn": { "head": { "from": "Georgia", "size": 103 }, "body": { "from": "Arial", "size": 96.5 } },
+      "shapes": { "split": 0.75, "item": 0.8, "banner": 1.8, "story": 1 },
+      "hero": { "photo": "banner", "plain": "type" },
+      "tones": { "cta": "tint", "quote": "dark", "stats": "plain" }
+    },
+    "corner": {
+      "name": "Friendly and playful", "feel": "A shop front: striped awning, thick outlines, round shapes, happy colours",
+      "good": ["kids", "school", "pet shop", "ice cream", "toy shop", "nursery", "community", "club", "food truck", "party"],
+      "kind": "display", "dark": false,
+      "paper": "#FFFFFF", "ink": "#1A1B3A", "deep": "#1A1B3A", "tint": "#EAF6FF", "accent": "#FF6B4A",
+      "accents": ["#FF6B4A", "#FFC21A", "#23B5A6", "#5B8CFF"],
+      "fonts": { "head": "Bricolage Grotesque", "body": "Figtree", "load": ["Bricolage Grotesque:opsz,wght@12..96,500..800", "Figtree:ital,wght@0,400..700;1,400..700"] }, "cw": 0.6,
+      "standIn": { "head": { "from": "Arial Bold", "size": 92.6 }, "body": { "from": "Arial", "size": 100.4 } },
+      "shapes": { "split": 0.83 },
+      "hero": { "photo": "split", "plain": "type" },
+      "tones": { "hero": "tint", "cta": "accent", "quote": "tint", "stats": "accent" }
+    },
+    "orbit": {
+      "name": "Clear and technical", "feel": "Made for products: exact panels, small mono notes, pictures in windows",
+      "good": ["app", "software", "product", "tool", "startup", "course", "open source", "documentation", "electronics"],
+      "kind": "sans", "dark": false,
+      "paper": "#FFFFFF", "ink": "#0E1420", "deep": "#0E1420", "tint": "#EFF2F6", "accent": "#1D4DFF",
+      "accents": ["#1D4DFF", "#00805A", "#D9480F", "#0E1420"],
+      "fonts": { "head": "Spline Sans", "body": "Spline Sans", "mono": "Spline Sans Mono", "load": ["Spline Sans:wght@400..700", "Spline Sans Mono:wght@400..600"] }, "cw": 0.6,
+      "standIn": { "head": { "from": "Arial Bold", "size": 95.2 }, "body": { "from": "Arial", "size": 99.9 } },
+      "shapes": { "split": 1.333 },
+      "hero": { "photo": "split", "plain": "type" },
+      "tones": { "hero": "tint", "cta": "dark", "quote": "plain", "stats": "tint", "code": "plain" }
+    },
+    "calm": {
+      "name": "Calm and caring", "feel": "Large easy letters, soft corners, room to breathe",
+      "good": ["clinic", "dentist", "therapist", "care", "charity", "yoga", "coach", "vet", "church", "association"],
+      "kind": "sans", "dark": false,
+      "paper": "#FFFFFF", "ink": "#16302F", "deep": "#0F4C4A", "tint": "#E9F3F1", "accent": "#0E7C78",
+      "accents": ["#0E7C78", "#3E62B8", "#B4532A", "#5F7D2B"],
+      "fonts": { "head": "Lexend", "body": "Atkinson Hyperlegible Next", "load": ["Lexend:wght@400..600", "Atkinson Hyperlegible Next:ital,wght@0,400..700;1,400..700"] }, "cw": 0.64,
+      "standIn": { "head": { "from": "Arial", "size": 112 }, "body": { "from": "Arial", "size": 98.8 } },
+      "shapes": { "split": 0.83, "story": 1, "people": 1 },
+      "hero": { "photo": "split", "plain": "type" },
+      "tones": { "hero": "tint", "cta": "dark", "quote": "tint", "faq": "plain", "visit": "tint", "stats": "plain" }
+    },
+    "nocturne": {
+      "name": "Dark and cinematic", "feel": "Night colours, tall narrow capitals, pictures from edge to edge",
+      "good": ["bar", "restaurant", "music", "band", "film", "barber", "tattoo", "nightclub", "theatre", "car"],
+      "kind": "condensed", "dark": true,
+      "paper": "#151210", "ink": "#F3EDE4", "deep": "#0B0908", "tint": "#211C19", "accent": "#FF6A4A",
+      "accents": ["#FF6A4A", "#E8B04A", "#8CC7B5", "#F3EDE4"],
+      "fonts": { "head": "Barlow Condensed", "body": "Barlow", "load": ["Barlow Condensed:wght@500;600;700", "Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400"] }, "cw": 0.47,
+      "standIn": { "head": { "from": "Arial Bold", "size": 67.9 }, "body": { "from": "Arial", "size": 95.9 } },
+      "shapes": { "split": 0.85, "item": 0.8, "story": 0.9 },
+      "hero": { "photo": "cover", "plain": "type" },
+      "tones": { "hero": "dark", "cta": "accent", "quote": "dark", "stats": "tint" }
+    },
+    "blueprint": {
+      "name": "Solid and practical", "feel": "A technical drawing: blue ground, white lines, clear facts in boxes",
+      "good": ["builder", "electrician", "plumber", "roofer", "engineer", "repair", "manufacturer", "garage", "carpenter", "cleaning"],
+      "kind": "condensed", "dark": false,
+      "paper": "#FFFFFF", "ink": "#0E1B33", "deep": "#123A7A", "tint": "#ECF1F8", "accent": "#17479E",
+      "accents": ["#17479E", "#0B6B5B", "#B3400E", "#3A3F47"],
+      "fonts": { "head": "IBM Plex Sans Condensed", "body": "IBM Plex Sans", "mono": "IBM Plex Mono", "load": ["IBM Plex Sans Condensed:wght@500;600;700", "IBM Plex Sans:ital,wght@0,400;0,500;0,600;0,700;1,400", "IBM Plex Mono:wght@400;500"] }, "cw": 0.55,
+      "standIn": { "head": { "from": "Arial Bold", "size": 88.6 }, "body": { "from": "Arial", "size": 100.4 } },
+      "shapes": { "split": 1 },
+      "hero": { "photo": "split", "plain": "type" },
+      "tones": { "hero": "accent", "cta": "accent", "quote": "tint", "stats": "tint", "visit": "plain" }
+    }
+  }
+}

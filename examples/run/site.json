@@ -1,0 +1,14 @@
+{
+  "name": "Riverside 10",
+  "pages": [],
+  "photos": {
+    "start.jpg": {
+      "alt": "A runner in the starting position on a red track",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Relay_runner_(Unsplash).jpg"
+    },
+    "track.jpg": {
+      "alt": "Runners on the bend of a red track, seen from above",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Girls_racing_on_track_(Unsplash).jpg"
+    }
+  }
+}

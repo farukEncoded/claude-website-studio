@@ -1,0 +1,26 @@
+{
+  "$comment": "Languages with ready words for buttons, forms and opening hours (strings.json). Other languages work too: the skill writes those words itself. scripts: Google fonts used when a look has no letters for an alphabet; latin is for Vietnamese and other letters a look may lack. Chinese, Japanese and Korean use the fonts of the visitor's device.",
+  "languages": {
+    "en": { "name": "English", "native": "English" }, "en-gb": { "name": "English (UK)", "native": "English" },
+    "es": { "name": "Spanish", "native": "Español" }, "fr": { "name": "French", "native": "Français" }, "de": { "name": "German", "native": "Deutsch" },
+    "it": { "name": "Italian", "native": "Italiano" }, "pt": { "name": "Portuguese", "native": "Português" }, "nl": { "name": "Dutch", "native": "Nederlands" },
+    "pl": { "name": "Polish", "native": "Polski" }, "ro": { "name": "Romanian", "native": "Română" }, "sv": { "name": "Swedish", "native": "Svenska" },
+    "tr": { "name": "Turkish", "native": "Türkçe" }, "ru": { "name": "Russian", "native": "Русский" }, "uk": { "name": "Ukrainian", "native": "Українська" },
+    "ar": { "name": "Arabic", "native": "العربية", "rtl": true }, "fa": { "name": "Persian", "native": "فارسی", "rtl": true }, "ur": { "name": "Urdu", "native": "اردو", "rtl": true }, "he": { "name": "Hebrew", "native": "עברית", "rtl": true },
+    "hi": { "name": "Hindi", "native": "हिन्दी" }, "mr": { "name": "Marathi", "native": "मराठी" }, "bn": { "name": "Bengali", "native": "বাংলা" }, "ta": { "name": "Tamil", "native": "தமிழ்" }, "te": { "name": "Telugu", "native": "తెలుగు" },
+    "id": { "name": "Indonesian", "native": "Bahasa Indonesia" }, "ms": { "name": "Malay", "native": "Bahasa Melayu" }, "fil": { "name": "Filipino", "native": "Filipino" }, "vi": { "name": "Vietnamese", "native": "Tiếng Việt" }, "th": { "name": "Thai", "native": "ไทย" },
+    "ja": { "name": "Japanese", "native": "日本語" }, "zh": { "name": "Chinese", "native": "中文" }, "ko": { "name": "Korean", "native": "한국어" }
+  },
+  "scripts": {
+    "latin": { "sans": { "head": "Be Vietnam Pro", "body": "Be Vietnam Pro" }, "serif": { "head": "Lora", "body": "Be Vietnam Pro" } },
+    "cyrillic": { "sans": { "head": "Golos Text", "body": "Golos Text" }, "serif": { "head": "Lora", "body": "Golos Text" } },
+    "greek": { "sans": { "head": "Commissioner", "body": "Commissioner" }, "serif": { "head": "Literata", "body": "Commissioner" } },
+    "arabic": { "sans": { "head": "Noto Kufi Arabic", "body": "Noto Sans Arabic" }, "serif": { "head": "Noto Naskh Arabic", "body": "Noto Sans Arabic" } },
+    "hebrew": { "sans": { "head": "Rubik", "body": "Assistant" }, "serif": { "head": "Frank Ruhl Libre", "body": "Assistant" } },
+    "devanagari": { "sans": { "head": "Anek Devanagari", "body": "Noto Sans Devanagari" }, "serif": { "head": "Noto Serif Devanagari", "body": "Noto Sans Devanagari" } },
+    "bengali": { "sans": { "head": "Anek Bangla", "body": "Hind Siliguri" }, "serif": { "head": "Noto Serif Bengali", "body": "Hind Siliguri" } },
+    "tamil": { "sans": { "head": "Anek Tamil", "body": "Noto Sans Tamil" }, "serif": { "head": "Noto Serif Tamil", "body": "Noto Sans Tamil" } },
+    "telugu": { "sans": { "head": "Anek Telugu", "body": "Noto Sans Telugu" }, "serif": { "head": "Noto Serif Telugu", "body": "Noto Sans Telugu" } },
+    "thai": { "sans": { "head": "Noto Sans Thai", "body": "Noto Sans Thai" }, "serif": { "head": "Noto Serif Thai", "body": "Noto Sans Thai" } }
+  }
+}

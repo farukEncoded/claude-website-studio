@@ -1,0 +1,53 @@
+/* Precise and quiet: a twelve-column grid, a column of its own for headings, thin rules, one strong colour used rarely. */
+:root { --hw: 600; --trh: -.035em; --lhh: 1.02; --wide: 1320px; --h1: clamp(2.6rem, 1.2rem + 6vw, 6.4rem); --h2: clamp(1.45rem, 1.25rem + .9vw, 2rem); --sp: clamp(48px, 7vw, 104px); --rb: 0px; }
+.top-in { border-bottom: 1px solid var(--fg); }
+.brand { font-size: 1.125rem; letter-spacing: -.01em; }
+.nav a:not(.btn) { font-size: var(--sm); }
+.lb { color: var(--fg); font-weight: 500; display: flex; align-items: center; gap: .6em; }
+.lb::before { content: ""; width: .6em; height: .6em; background: var(--ac); flex: none; }
+.btn { min-height: 48px; padding: 11px 22px; font-weight: 500; }
+.t-plain .btn:not(.alt), .t-tint .btn:not(.alt) { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.t-plain .btn:not(.alt):hover, .t-tint .btn:not(.alt):hover { background: var(--bt); border-color: var(--bt); color: var(--bt-fg); }
+.btn.alt { border-width: 0 0 1px; padding-inline: 0; min-height: 44px; }
+.btn.alt:hover { background: none; color: var(--ac); border-color: var(--ac); }
+
+/* every section: a rule, the heading in its own column, the content beside it */
+.s:not(.s-hero):not(.t-dark):not(.t-accent) { padding-block: 0; }
+.s:not(.s-hero):not(.t-dark):not(.t-accent) > .in { border-top: 1px solid var(--fg); padding-block: clamp(22px, 2.4vw, 32px) var(--sp); }
+.s-hero.first + .s > .in { border-top-width: 1px; }
+.s:not(.s-hero) .hd { gap: .75rem; }
+.s:not(.s-hero) .ld { font-size: 1.0625rem; }
+@media (min-width: 960px) {
+  .s:not(.s-hero):not(.s-cta) > .in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(28px, 3.4vw, 56px); }
+  .s:not(.s-hero):not(.s-cta) > .in > .hd { grid-column: 1; position: sticky; top: 24px; align-self: start; }
+  .s:not(.s-hero):not(.s-cta) > .in > .bd, .s:not(.s-hero):not(.s-cta) > .in > .pic, .s:not(.s-hero):not(.s-cta) > .in > .acts { grid-column: 2; margin-top: 0; }
+  .s:not(.s-hero):not(.s-cta) > .in > .acts { margin-top: 28px; }
+}
+
+.s-hero { padding-block: clamp(40px, 7vw, 112px) clamp(40px, 5vw, 72px); }
+.s-hero .hd { gap: clamp(1.25rem, 2.4vw, 2.25rem); }
+@media (min-width: 960px) {
+  .h-banner .hd, .h-type .hd { max-width: none; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(28px, 3.4vw, 56px); }
+  .h-banner .hd > *, .h-type .hd > * { grid-column: 2; }
+  .h-banner .hd > .lb, .h-type .hd > .lb, .h-banner .hd > .h1, .h-type .hd > .h1 { grid-column: 1 / -1; }
+}
+.h-cover .h1 { max-width: 14em; }
+
+/* items as ruled rows: the name on the left, the words beside it */
+.s-features:not(.pics) .list, .s-steps .list { --c: 1; gap: 0; }
+.s-features:not(.pics) .it, .s-steps .it { grid-column: 1 / -1; padding-block: 1.25rem; border-top: 1px solid var(--ln); }
+.s-features:not(.pics) .it:first-child, .s-steps .it:first-child { border-top: 0; padding-top: 0; }
+@media (min-width: 700px) { .s-features:not(.pics) .it { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); column-gap: 28px; } .s-features:not(.pics) .it .more { grid-column: 2; } .s-steps .it { grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1.4fr); column-gap: 0; } .s-steps .it p { padding-inline-start: 28px; } }
+.s-steps .it::before { font-size: 1.15rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.plan { border-width: 1px 0 0; padding: 1.25rem 0 0; border-color: var(--fg); }
+.plan.best { border: 0; border-top: 5px solid var(--ac); }
+.one .qt blockquote { font-size: clamp(1.6rem, 1.2rem + 2.4vw, 3.1rem); line-height: 1.14; font-weight: 500; }
+.faq { max-width: none; border-bottom: 0; }
+.faq details:first-child { border-top: 0; } .faq details:first-child summary { padding-top: 0; min-height: 0; padding-bottom: 14px; }
+.s-cta .in { display: grid; gap: 1.5rem; }
+@media (min-width: 960px) { .s-cta .in { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; } .s-cta .acts { justify-content: flex-end; margin: 0; } }
+.s-cta .h2 { --h2: clamp(2rem, 1.3rem + 3vw, 4rem); }
+.s-people.plain .list, .s-stats .list { border-top: 0; }
+.num { font-weight: 500; }
+.day > .h3 { font-size: 1.35rem; }

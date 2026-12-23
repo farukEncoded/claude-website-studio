@@ -1,0 +1,10 @@
+{
+  "name": "Hollis Electric",
+  "pages": [],
+  "photos": {
+    "work.jpg": { "alt": "An electrician at work, seen from behind", "from": "CC0, StockSnap, https://stocksnap.io/photo/electrician-electricity-3A5FXM89OG" },
+    "cables.jpg": { "alt": "Cables running into a distribution board", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5943800/free-public-domain-cc0-photo" },
+    "pliers.jpg": { "alt": "Pliers and wires on a work bench", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5937771/free-public-domain-cc0-photo" },
+    "wires.jpg": { "alt": "Loose wires on a white table", "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Wires_and_cables_(Unsplash).jpg" }
+  }
+}

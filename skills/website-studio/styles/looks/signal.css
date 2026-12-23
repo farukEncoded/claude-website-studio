@@ -1,0 +1,54 @@
+/* Loud and direct: floods of colour, very wide heavy capitals, thick rules, pictures that run to the edge. */
+:root { --hw: 800; --trh: -.035em; --lhh: .96; --wide: 1360px; --h1: clamp(2.6rem, .9rem + 6.4vw, 6.75rem); --h2: clamp(1.8rem, 1rem + 3vw, 3.6rem); --h3: 1.15rem; --sp: clamp(56px, 8vw, 116px); --edge: max(var(--gut), calc((100vw - var(--wide)) / 2)); }
+.h1, .h2, .h3, .brand, .num, .price, .qt blockquote { font-stretch: 125%; font-weight: 800; }
+.h1, .h2, .brand { text-transform: uppercase; }
+.h3 { line-height: 1.2; letter-spacing: -.01em; }
+.top { border-bottom: 4px solid var(--fg); }
+.brand { font-size: 1.15rem; letter-spacing: -.03em; }
+.nav a:not(.btn) { font-weight: 700; }
+.lb { font-weight: 700; color: var(--fg); }
+.ld { color: var(--fg); font-weight: 500; }
+.btn { min-height: 56px; padding: 14px 26px; font-weight: 700; }
+.nav-b { border-width: 3px; }
+
+.s-hero .hd { gap: clamp(1.1rem, 2vw, 1.9rem); }
+@media (min-width: 860px) {
+  .h-split { padding: 0; }
+  .h-split .in { width: 100%; gap: 0; align-items: stretch; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .h-split .hd { align-content: center; padding-block: clamp(56px, 8vw, 120px); padding-inline: var(--edge) clamp(28px, 4vw, 64px); container-type: normal; }
+  .h-split .hd .h1 { font-size: min(calc(var(--h1) * var(--k, 1)), calc((54vw - 2 * var(--gut)) / (var(--w, 8) * var(--cw)))); }
+  .h-split .pic img { height: 100%; min-height: min(78vh, 720px); max-height: none; aspect-ratio: auto; position: absolute; inset: 0; }
+  .h-split .pic { min-height: min(78vh, 720px); }
+}
+@media (max-width: 859px) { .h-split { padding-bottom: 0; } .h-split .pic { margin-inline: calc(-1 * var(--gut)); } .h-split .pic img { aspect-ratio: 1; } }
+.h-type .hd { max-width: none; }
+.h-type .h1 { --h1: clamp(2.8rem, .6rem + 9vw, 9rem); }
+@media (min-width: 860px) { .h-type .hd { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 48px; } .h-type .hd > .lb, .h-type .hd > .h1 { grid-column: 1 / -1; } .h-type .hd > .ld { border-top: 4px solid var(--fg); padding-top: 18px; max-width: none; } .h-type .hd > .acts { border-top: 4px solid var(--fg); padding-top: 18px; margin: 0; align-content: start; } .h-type .hd > .nt { grid-column: 1 / -1; } }
+.h-banner { padding-bottom: 0; } .h-banner .pic { margin-inline: calc(50% - 50vw); }
+.h-cover .h1 { max-width: 13em; }
+
+.s:not(.s-hero) .hd > .h2, .s:not(.s-hero) .hd > .h1 { max-width: 16em; }
+.it { border-top: 4px solid var(--fg); padding-top: 18px; gap: .7rem; }
+.pics .it, .s-people .it { border-top: 0; padding-top: 0; }
+.it p { color: var(--fg); }
+.s-steps .it::before { font-stretch: 125%; font-size: clamp(3.5rem, 2.6rem + 3vw, 5.5rem); letter-spacing: -.06em; color: var(--fg); line-height: .85; margin-bottom: .1em; }
+.rows li { border-top: 3px solid var(--fg); }
+.rows .ln { font-size: 1.125rem; font-weight: 700; }
+.rows p { color: var(--fg); }
+.plan { border: 4px solid var(--fg); } .plan.best { border: 4px solid var(--fg); background: var(--accent); color: var(--on-accent); --mu: var(--on-accent); --ac: var(--on-accent); --bt: var(--on-accent); --bt-fg: var(--accent); }
+.one .qt blockquote { font-size: clamp(1.7rem, 1rem + 3.2vw, 3.75rem); line-height: 1.04; letter-spacing: -.035em; max-width: 22em; }
+.who span { color: var(--fg); }
+.faq, .faq details { border-color: var(--fg); border-width: 0; } .faq { max-width: none; border-bottom-width: 4px; } .faq details { border-top-width: 4px; }
+.faq summary { font-weight: 700; min-height: 68px; }
+.hrs th, .hrs td { border-top: 3px solid var(--fg); }
+.s-cta .h2 { --h2: clamp(2.2rem, .8rem + 6vw, 6rem); }
+.s-cta.t-dark .h2 { color: var(--ac); }
+@media (min-width: 860px) { .s-story.has-pic { padding: 0; } .s-story.has-pic .in { width: 100%; gap: 0; align-items: stretch; } .s-story.has-pic .hd { padding-block: var(--sp); padding-inline: var(--edge) clamp(28px, 4vw, 64px); align-content: center; } .s-story.left .hd { padding-inline: clamp(28px, 4vw, 64px) var(--edge); } .s-story .pic { min-height: 480px; } .s-story .pic img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; } .s-story .pic figcaption { position: absolute; inset-block-end: 0; inset-inline-start: 0; margin: 0; padding: 10px 18px; background: var(--bg); color: var(--fg); } }
+.slot { border-top: 3px solid var(--fg); }
+.slot p { color: var(--fg); }
+.lks a { border-width: 4px; }
+.f input, .f select, .f textarea { border: 3px solid var(--fg); }
+.cd { border: 3px solid var(--fg); }
+.num { font-size: clamp(2.8rem, 1.8rem + 4vw, 5.5rem); letter-spacing: -.06em; }
+.s-stats.t-dark .num { color: var(--ac); }
+html.x .h1, html.x .h2, html.x .brand { text-transform: none; font-stretch: normal; }

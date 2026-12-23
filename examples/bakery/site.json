@@ -1,0 +1,22 @@
+{
+  "name": "Bella Bakery",
+  "pages": [],
+  "photos": {
+    "croissants.jpg": {
+      "alt": "A pile of golden croissants seen from close up",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/5914422/image-public-domain-free-menu"
+    },
+    "tray.jpg": { "alt": "Fresh pastries cooling on a tray", "from": "CC0, rawpixel, https://www.rawpixel.com/image/3294516/free-photo-image-bakery-baking-bread" },
+    "dough.jpg": {
+      "alt": "Two hands rolling out dough on a floured table",
+      "from": "CC0, rawpixel, https://www.rawpixel.com/image/6041549/photo-image-public-domain-hand-person"
+    },
+    "counter.jpg": { "alt": "The counter with a chalkboard behind it", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5968565/freshly-baked-pastries" },
+    "window.jpg": { "alt": "The shop window seen from the street", "from": "CC0, rawpixel, https://www.rawpixel.com/image/5918528/image-public-domain-food-free" },
+    "loaves.jpg": { "alt": "Loaves of bread on wooden racks", "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Loaves_of_Bread_(Unsplash).jpg" },
+    "shelf.jpg": {
+      "alt": "Baskets and shelves full of bread in warm light",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Artisan_Loaves_of_Bread_(Unsplash).jpg"
+    }
+  }
+}

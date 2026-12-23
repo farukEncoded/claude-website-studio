@@ -1,0 +1,52 @@
+/* Elegant and visual: pictures first and from edge to edge, fine high-contrast letters, thin lines and a lot of space. */
+:root { --hw: 400; --trh: -.03em; --lhh: 1; --wide: 1320px; --h1: clamp(2.9rem, 1.1rem + 6.6vw, 7rem); --h2: clamp(2.1rem, 1.3rem + 2.8vw, 3.9rem); --h3: 1.6rem; --sp: clamp(72px, 11vw, 168px); --tx: 1.125rem; --sm: 1rem; --gap: clamp(28px, 4vw, 64px); }
+.brand { font-size: 1.65rem; letter-spacing: -.02em; }
+.nav a:not(.btn) { font-weight: 400; }
+.top-in { min-height: 92px; }
+.lb { font: italic 400 1.35rem/1.2 var(--head); }
+html.x .lb { font: 600 1.05rem/1.4 var(--body); }
+.h1, .h2, .qt blockquote, .num { font-variation-settings: "opsz" 26; }
+.h1 em, .h2 em, .qt em { font-style: italic; }
+.ld { font-weight: 300; font-size: clamp(1.2rem, 1.08rem + .5vw, 1.45rem); color: var(--fg); }
+.btn { min-height: 54px; padding: 14px 32px; font-weight: 400; border-width: 1px; letter-spacing: .02em; }
+.btn.alt { border-width: 0 0 1px; padding-inline: 2px; min-height: 44px; }
+.btn.alt:hover { background: none; color: var(--ac); border-color: var(--ac); }
+.nav .btn { min-height: 46px; padding: 8px 22px; }
+
+@media (min-width: 860px) {
+  .h-banner, .h-type { padding-bottom: clamp(56px, 7vw, 104px); }
+  .h-banner .hd, .h-type .hd { max-width: none; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(40px, 8vw, 140px); align-items: end; }
+  .h-banner .hd > .lb, .h-type .hd > .lb { grid-column: 1 / -1; }
+  .h-banner .hd > .h1, .h-type .hd > .h1 { grid-column: 1; grid-row: 2 / span 3; }
+  .h-banner .hd > :not(.lb):not(.h1), .h-type .hd > :not(.lb):not(.h1) { grid-column: 2; }
+  .h-banner .hd > .ld:last-child, .h-type .hd > .ld:last-child { grid-row: 2 / span 3; }
+  .h-banner .hd:not(:has(> .lb)) > .h1, .h-type .hd:not(:has(> .lb)) > .h1, .h-banner .hd:not(:has(> .lb)) > .ld:last-child, .h-type .hd:not(:has(> .lb)) > .ld:last-child { grid-row: 1 / span 4; }
+}
+.h-banner { padding-top: 0; }
+.h-banner .pic { order: -1; margin-inline: calc(50% - 50vw); }
+.h-banner .pic img { aspect-ratio: 4 / 3; }
+@media (max-width: 699px) { .top-in { min-height: 72px; } .h-banner .in { gap: 24px; } }
+@media (min-width: 700px) { .h-banner .pic img { aspect-ratio: auto; height: min(54vh, 640px); } }
+.h-split .pic img { aspect-ratio: 3 / 4; }
+.h-cover .hd { max-width: 52rem; }
+
+.s:not(.s-hero):not(.s-story):not(.s-cta) .hd { gap: 1rem; }
+@media (min-width: 860px) { .s:not(.s-hero):not(.s-story):not(.s-cta) .hd:has(.ld) { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: clamp(40px, 8vw, 140px); align-items: end; } .s:not(.s-hero):not(.s-story):not(.s-cta) .hd:has(.ld) > .lb { grid-column: 1 / -1; } }
+.s-features:not(.pics) .it, .s-steps .it { border-top: 1px solid var(--fg); padding-top: 22px; }
+.it { gap: .6rem; } .h3 { font-weight: 500; line-height: 1.15; letter-spacing: -.01em; }
+.s-steps .it::before { font-style: italic; font-size: 1.6rem; }
+.s-features.pics .it .pic img, .card .pic img { aspect-ratio: 4 / 5; }
+@media (min-width: 960px) { .s-features.pics .n3 > :nth-child(2), .s-cards .n3 > :nth-child(2) { margin-top: 72px; } }
+
+@media (min-width: 860px) { .s-story.has-pic .in { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: end; column-gap: clamp(40px, 8vw, 140px); } .s-story.has-pic.left .in { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } .s-story .pic img { aspect-ratio: 5 / 6; max-height: 860px; } }
+.groups { max-width: 62rem; } .rows .ln { font-weight: 400; font-size: 1.2rem; } .rows .pr { font-weight: 300; } .grp > .h3 { font-size: 2rem; }
+.plan { border: 0; border-top: 1px solid var(--fg); padding: 26px 0 0; } .plan.best { border: 0; border-top: 1px solid var(--fg); background: none; } .plan.best .price { color: var(--ac); }
+.one .qt { max-width: 62rem; } .one .qt blockquote { font-style: italic; font-size: clamp(1.9rem, 1.1rem + 3.6vw, 4.1rem); line-height: 1.1; }
+html.x .one .qt blockquote { font-style: normal; line-height: 1.45; font-size: clamp(1.6rem, 1.1rem + 2.4vw, 3rem); }
+.many .qt blockquote { font-size: 1.25rem; }
+.faq summary { font-family: var(--head); font-weight: 500; font-size: 1.4rem; min-height: 72px; }
+.s-cta { text-align: center; } .s-cta .hd { justify-items: center; } .s-cta .acts { justify-content: center; margin-top: 2rem; } .s-cta .h2 { --h2: clamp(2.6rem, 1.2rem + 5.4vw, 5.9rem); }
+.s-gallery .in { width: min(100% - 2 * var(--gut), 1600px); }
+.num { font-size: clamp(3.2rem, 2.2rem + 4.4vw, 6rem); letter-spacing: -.04em; }
+.lks a { border-width: 0 0 1px; padding-inline: 0; } .lks { gap: 0; }
+.end .brand { font-size: 2rem; }

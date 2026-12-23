@@ -1,0 +1,33 @@
+/* Solid and practical: a technical drawing. Blue ground with a fine grid, white lines, measure marks, facts in boxes. */
+:root { --hw: 700; --trh: -.02em; --lhh: 1.02; --wide: 1220px; --h1: clamp(2.7rem, 1.4rem + 5vw, 5.5rem); --h2: clamp(1.9rem, 1.4rem + 2vw, 3rem); --h3: 1.35rem; --sp: clamp(56px, 7.5vw, 104px); --rb: 2px; --grid: linear-gradient(color-mix(in srgb, var(--fg) 11%, transparent) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, color-mix(in srgb, var(--fg) 11%, transparent) 1px, transparent 1px) 0 0 / 32px 32px; }
+.s.t-accent, .s.t-dark, .end { background: var(--grid), var(--bg); }
+.top { border-bottom: 1.5px solid var(--fg); }
+.brand { font-size: 1.45rem; }
+.lb, .nt, .meta, .src { font-family: var(--mono); } .lb { font-weight: 500; }
+.nt, .meta { font-size: .9375rem; }
+.btn { min-height: 54px; padding: 13px 24px; }
+.acts { gap: 14px; }
+
+/* a measure mark under each heading, corner marks on pictures */
+.s:not(.s-hero):not(.s-story) .hd > .h2::after { content: ""; display: block; height: 11px; margin-top: .5em; max-width: 220px; background: linear-gradient(var(--ac), var(--ac)) 0 50% / 100% 1.5px no-repeat, linear-gradient(var(--ac), var(--ac)) 0 0 / 1.5px 100% no-repeat, linear-gradient(var(--ac), var(--ac)) 100% 0 / 1.5px 100% no-repeat; }
+.h-split .pic, .s-story .pic, .h-banner .pic { padding: 16px; }
+.h-split .pic::before, .s-story .pic::before, .h-banner .pic::before { --m: linear-gradient(var(--fg), var(--fg)) no-repeat; content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--m), var(--m), var(--m), var(--m), var(--m), var(--m), var(--m), var(--m); background-size: 34px 1.5px, 1.5px 34px, 34px 1.5px, 1.5px 34px, 34px 1.5px, 1.5px 34px, 34px 1.5px, 1.5px 34px; background-position: 0 0, 0 0, 100% 0, 100% 0, 0 100%, 0 100%, 100% 100%, 100% 100%; }
+@media (min-width: 860px) { .h-split .pic img { aspect-ratio: 1; } .h-split .h1 { --h1: clamp(3rem, 1rem + 5vw, 5.4rem); } }
+.h-type .hd { max-width: 62rem; }
+
+.s-features:not(.pics) .it, .s-steps .it, .s-stats .it, .s-people.plain .it { background: var(--bg); padding: 24px 22px 26px; } .s-features:not(.pics) .list, .s-steps .list, .s-stats .list, .s-people.plain .list { gap: 1.5px; padding: 1.5px; background: var(--fg); }
+.it p { color: var(--fg); }
+.s-steps .it::before { font: 500 1rem/1 var(--mono); border: 1.5px solid var(--ac); width: 2.2rem; height: 2.2rem; display: grid; place-items: center; border-radius: 50%; margin-bottom: .8rem; }
+.rows li, .hrs th, .hrs td, .faq details, .slot, .tb th, .tb td { border-top: 1.5px solid var(--ln); } .faq { border-bottom: 1.5px solid var(--ln); }
+.rows .pr, .hrs td, .slot .tm { font-family: var(--mono); font-weight: 500; font-size: .9375rem; }
+.grp { border: 1.5px solid var(--fg); padding: 22px 22px 8px; } .groups { gap: var(--gap); align-items: start; } @media (min-width: 860px) { .groups.many { column-gap: var(--gap); } }
+.plan { border: 1.5px solid var(--fg); } .plan.best { border: 1.5px solid var(--fg); border-top-width: 10px; }
+.s-visit .info, .s-contact .info { border: 1.5px solid var(--fg); gap: 0; } .s-visit .info > *, .s-contact .info > * { padding: 24px; } .s-visit .info > * + *, .s-contact .info > * + * { border-top: 1.5px solid var(--fg); }
+@media (min-width: 760px) { .bd:not(.two) > .info { gap: 0; } .s-visit .bd:not(.two) .info > * + *, .s-contact .bd:not(.two) .info > * + * { border-top: 0; border-inline-start: 1.5px solid var(--fg); } }
+.one .qt { max-width: 56rem; } .one .qt blockquote { font-weight: 600; line-height: 1.16; }
+.many .qt { border: 1.5px solid var(--fg); padding: 24px; }
+.s-cta .in { display: grid; gap: 24px; } @media (min-width: 860px) { .s-cta .in { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: end; } .s-cta .acts { justify-content: flex-end; margin: 0; } } .s-cta .h2 { --h2: clamp(2.2rem, 1.3rem + 3.6vw, 4.2rem); }
+.card .pic img, .pics .pic img { border: 1.5px solid var(--fg); }
+.num { font-size: clamp(2.8rem, 2rem + 3vw, 4.6rem); }
+.f input, .f select, .f textarea { border-radius: 2px; }
+.cd { border: 1.5px solid var(--fg); border-radius: 2px; }

@@ -1,0 +1,56 @@
+# Decisions — claude-website-studio
+Active: D-001 separate repo, no shared code · D-002 plain HTML from site.json · D-004 the computer's own browser, no packages ·
+D-005 looks are compositions · D-006 truth and privacy rules · D-007 publish only the finished site · D-008 samples and showcase
+are built by GitHub Actions · D-009 stand-in fonts and measured photo shade
+Active: D-001 separate repo, no shared code · D-002 plain HTML from site.json · D-003 the project folder is the repo, docs/ is
+published · D-004 the computer's own browser, no packages · D-005 looks are compositions · D-006 truth and privacy rules
+
+## D-001 A repo of its own, no shared runtime with video-studio — active
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001
+Decision: helpers are copied, not shared. Why: each skill must install and update alone. Rejected: one repo with two skills
+(people take one link for one job), an npm package (needs npm at install time).
+
+## D-002 Content in site.json, finished site is plain HTML and CSS — active
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001
+Decision: `site build` turns `site.json` + photos into flat `.html` files with relative links. Why: opens by double click,
+works below /name/ and on every host, small edits touch one line of data, looks can be switched. Rejected: Next/Astro (Node
+project to maintain for people who never saw a terminal), one-off hand-written HTML (no switching, costly changes).
+
+## D-003 The project folder is the repository; only docs/ is the website — superseded by D-007
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001 · depends on: D-002
+Decision: publish pushes site.json, cleaned photos and docs/; notes and context stay in `.studio/` (ignored by git). Why: GitHub
+Pages serves /docs without a workflow, and Claude in the cloud or on a phone can change the site from the repo. Photos lose
+location data on import because the repo is public.
+
+## D-004 Use the Chrome or Edge that is there, over DevTools — active
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001
+Decision: own small DevTools client on Node's WebSocket. Why: no Playwright download, real rendering for checks, pictures and
+photo resizing. Without a browser the site is still built; `setup` can fetch a small one after a yes.
+
+## D-005 A look is a composition, not a colour set — active
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001 · depends on: D-002
+Decision: same HTML for all looks, each look has its own CSS for layout, type, rules, buttons and pictures. Why: switching must
+be instant and really different. Tone variables guarantee contrast for any brand colour.
+
+## D-006 Truth and privacy are checked, not only asked for — active
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001
+Decision: `site words` flags placeholders, unsourced numbers and claims; forms say what they do; no trackers, cookies or outside
+requests; made-up samples are labelled.
+
+## D-007 Publish only the finished website, unless the person wants the project online too — active
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001 · supersedes: D-003
+Decision: `publish --to github` uploads what is in docs/ to the root of its own repository, through a clone in
+`.studio/publish/`; `--source` also uploads the editable project (then Pages serves /docs). FACTS.md, `.studio/` and .env
+files never leave the computer. A plan comes first, nothing happens without `--yes`, no force push, repositories made by
+others are refused. Why: texts in progress, original photos and notes are private by default. Rejected: always the whole project.
+
+## D-008 Samples and showcase are built by GitHub Actions, not committed — active
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001 · depends on: D-002
+Decision: sources live in `examples/<id>/` and `showcase/`; `tools/showcase.mjs` builds them into `_site/` (ignored) and
+`pages.yml` publishes that. Why: small repo, samples always show the current looks. Rejected: committed builds.
+
+## D-009 Nothing jumps, everything on a photo stays readable — active
+2026-12-23 · claude-desktop/opus-5.6 · task: T-001 · depends on: D-005
+Decision: every look has a stand-in font with the width of the real one (`tools/stand-ins.mjs` measures it), and the shade behind
+words on a photo follows the photo's measured brightness; the dark look puts bright photos beside the words. Why: both were
+real findings of `tests/real/all-looks.mjs`.

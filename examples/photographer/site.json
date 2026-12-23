@@ -1,0 +1,16 @@
+{
+  "name": "Ines Falk",
+  "pages": [],
+  "photos": {
+    "colours.jpg": { "alt": "A white, blue and yellow house front", "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-RL53N62KXV" },
+    "stairs.jpg": { "alt": "Concrete stairs along a wall", "from": "CC0, StockSnap, https://stocksnap.io/photo/modern-concrete-GNGO0JPPTH" },
+    "garages.jpg": { "alt": "A row of garage doors", "from": "CC0, StockSnap, https://stocksnap.io/photo/garagedoors-driveway-27A311B359" },
+    "grey.jpg": { "alt": "A tall grey house front with small windows", "from": "CC0, StockSnap, https://stocksnap.io/photo/architecture-building-31DZMCNBDP" },
+    "blue-wall.jpg": { "alt": "A blue house wall with one yellow window", "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-JSDM8PE5C5" },
+    "old-door.jpg": { "alt": "An old wooden door in a worn wall", "from": "CC0, StockSnap, https://stocksnap.io/photo/house-home-6GHAVZPY46" },
+    "orange.jpg": {
+      "alt": "An orange house front with grey window frames",
+      "from": "CC0, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Orange_house_windows_(Unsplash).jpg"
+    }
+  }
+}
