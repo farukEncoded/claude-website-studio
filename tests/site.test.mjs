@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -41,6 +42,12 @@ test('every kind of section, on phone and computer, has no fault', { skip }, asy
   assert.equal(countOf(r.findings).errors, 0, JSON.stringify(r.findings.filter((f) => f.level === 'error').slice(0, 3))); assert.deepEqual(r.unfinished, []);
   assert.match(html(dir, 'rules.html'), /<img alt="The house seen from the quay" src="assets\/[^"]+" srcset="assets\/[^"]+ 480w, assets\/[^"]+ 960w, assets\/[^"]+ 1600w" width="1600" height="900" sizes="\(min-width: 900px\) 50vw, 100vw" loading="lazy">/, 'a picture in an own part gets its sizes');
   for (const p of built.pages) { const t = html(dir, p.file); assert.ok(!/<(?:script|link|img|iframe)[^>]+(?:src|href)="https?:(?!\/\/[^"]*"[^>]*rel=)/i.test(t.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '')), `${p.file} loads nothing from elsewhere`); assert.ok(!/document\.cookie|localStorage/.test(t)); }
+});
+
+test('a website on the internet: every page once, with the weight of a first visit', { skip }, async () => {
+  const pic = picture(500, 300, [30, 90, 160]); const page = (t) => `<!DOCTYPE html><html lang="en"><head><title>${t}</title><meta name="viewport" content="width=device-width"><meta name="description" content="A page that a browser may keep, as on most web hosts."></head><body><nav><a href="/shop/index.html">Start page</a> <a href="/shop/">Shop</a> <a href="/shop/bread/">Our bread</a></nav><h1>${t}</h1><img src="/pic.png" alt="Blue" width="300" height="180"></body></html>`;
+  const web = http.createServer((q, r) => { const png = q.url === '/pic.png'; r.writeHead(200, { 'Content-Type': png ? 'image/png' : 'text/html', 'Cache-Control': 'max-age=600' }); r.end(png ? pic : page(q.url.includes('bread') ? 'Bread' : 'Shop')); }); await new Promise((r) => web.listen(0, '127.0.0.1', r));
+  const r = await site('check', `http://127.0.0.1:${web.address().port}/shop/`, '--pages', '6'); web.close(); web.closeAllConnections?.(); assert.ok(r.data?.ok, r.all.slice(0, 600)); assert.deepEqual(r.data.checked.map((p) => p.name), ['shop', 'bread']); for (const p of r.data.checked) assert.ok(!/^0 KB$/.test(p.firstLoad), `${p.name}: ${p.firstLoad}`);
 });
 
 test('an own part may hold the main heading and show in its own way what is selected', { skip }, async () => {

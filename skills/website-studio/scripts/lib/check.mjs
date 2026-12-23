@@ -111,7 +111,8 @@ async function deadForms(page) {
 async function visit(browser, url, size, { own, sample, start = true, stage = {} }) {
   const page = await browser.page(SIZES[size]); const found = []; const { width, height } = SIZES[size];
   try {
-    stage.at = 'opening the page'; const { status } = await page.goto(url, { timeout: 40000 }); if (status >= 400) found.push({ code: 'page-error', status });
+    stage.at = 'opening the page'; if (size === 'phone') await page.send('Network.setCacheDisabled', { cacheDisabled: true });      // the weight of a first visit, also when another size was here before
+    const { status } = await page.goto(url, { timeout: 40000 }); if (status >= 400) found.push({ code: 'page-error', status });
     const files = [...page.responses.values()].filter((r) => /^https?:/.test(r.url)); const bytes = files.reduce((a, r) => a + (r.bytes || 0), 0); const host = new URL(url).host;
     stage.at = 'watching it load'; const jump = await page.evaluate(jumping); if (jump && jump.sum > 0.1) found.push({ code: 'jumps', sum: jump.sum, from: jump.from.join(', ') });
     stage.at = 'scrolling through'; await page.evaluate(settle); for (const x of await page.evaluate(wander)) found.push({ code: 'stays-hidden', ...x }); await page.loadAll();
@@ -177,8 +178,8 @@ export function findingLines(findings, max = 3) {
 /** What was asked for, as pages to open: a project, a folder with a finished website, or an address. */
 export async function targetsOf(what, { pages = null, page = null, build = true } = {}) {
   if (isAddress(what)) {
-    const url = address(what); const list = [{ url, name: new URL(url).pathname.replace(/^\/|\/$/g, '') || 'start' }]; const n = Number(pages) || 1;
-    if (n > 1) { const more = await withBrowser(async (b) => { const p = await b.page(SIZES.computer); await p.goto(url); return p.evaluate(() => [...document.querySelectorAll('nav a[href], header a[href], main a[href], footer a[href], a[href]')].map((a) => String(a.href?.baseVal ?? a.href).split('#')[0])); }); const home = new URL(url); for (const l of [...new Set(more)]) { if (list.length >= n) break; let u; try { u = new URL(l, url); } catch { continue; } if (u.origin !== home.origin || u.pathname === home.pathname || /\.(pdf|jpe?g|png|webp|zip|mp4|docx?|xml)$/i.test(u.pathname) || /\b(logout|signout|delete)\b/i.test(u.href)) continue; list.push({ url: u.href, name: u.pathname.replace(/^\/|\/$/g, '') || 'start' }); } }
+    const url = address(what); const home = new URL(url); const list = [{ url, name: home.pathname.replace(/^\/|\/$/g, '') || 'start' }]; const under = home.pathname.replace(/[^/]*$/, ''); const pageOf = (u) => u.pathname.replace(/\/index\.(?:html?|php)$/i, '/').replace(/(.)\/$/, '$1'); const seen = new Set([pageOf(home)]); const n = Number(pages) || 1;
+    if (n > 1) { const more = await withBrowser(async (b) => { const p = await b.page(SIZES.computer); await p.goto(url); return p.evaluate(() => [...document.querySelectorAll('nav a[href], header a[href], main a[href], footer a[href], a[href]')].map((a) => String(a.href?.baseVal ?? a.href).split('#')[0])); }); for (const l of [...new Set(more)]) { if (list.length >= n) break; let u; try { u = new URL(l, url); } catch { continue; } if (u.origin !== home.origin || seen.has(pageOf(u)) || /\.(pdf|jpe?g|png|webp|zip|mp4|docx?|xml)$/i.test(u.pathname) || /\b(logout|signout|delete)\b/i.test(u.href)) continue; seen.add(pageOf(u)); list.push({ url: u.href, name: (u.pathname.startsWith(under) ? u.pathname.slice(under.length) : u.pathname).replace(/^\/|\/$/g, '') || 'start' }); } }
     return { kind: 'address', targets: list, own: false, sample: false, close: async () => {}, dir: null };
   }
   const dir = path.resolve(what || '.'); const project = isFile(path.join(dir, 'site.json')) || path.basename(dir) === 'site.json'; let root = dir; let sample = false; let built = null;
