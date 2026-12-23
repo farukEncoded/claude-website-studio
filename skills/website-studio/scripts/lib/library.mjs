@@ -4,6 +4,7 @@
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { UserError, readJson, studioHome, writeJson } from './util.mjs';
+import { noAnswer } from './net.mjs';
 
 const UA = 'website-studio (+https://github.com/farukEncoded/claude-website-studio)';
 const OPENVERSE = 'https://api.openverse.org/v1/';
@@ -58,12 +59,14 @@ export async function getJson(url, { cache = false, tries = 1, timeout = 20000 }
   }
 }
 
+const ADDRESSES = 'All addresses that photos come from: references/setup.md, "In the cloud".';
+
 async function requestJson(url, { cache, tries, timeout }) {
   const host = new URL(url).host;
   for (let i = 1; ; i++) {
     let res; let data = null;
     try { res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(timeout) }); }
-    catch (e) { throw Object.assign(new UserError(`Could not reach the free photo library at ${host} (${e.cause?.code || e.name}).`, 'Check the internet connection, or use your own photos.'), { busy: true }); }
+    catch (e) { throw Object.assign(noAnswer('Could not reach the free photo library', url, e, 'Or use your own photos.', ADDRESSES), { busy: true }); }
     if (res.status === 429) throw Object.assign(new UserError(`The free photo library at ${host} has reached its limit for now.`, 'Try again tomorrow, or use your own photos.'), { limit: true });
     if (res.status === 404) throw new UserError('That photo was not found in the library.', 'Search again and use an id from the results.');
     if (res.ok) data = await res.json().catch(() => null);
@@ -81,7 +84,7 @@ async function requestJson(url, { cache, tries, timeout }) {
 /** Download a file; refuses web pages and anything over the size limit. Returns { buffer, type }. */
 export async function fetchFile(url, { maxBytes = 60 * 1024 * 1024, what = 'file' } = {}) {
   if (!/^https?:\/\//i.test(url || '')) throw new UserError(`The ${what} has no download link.`, 'Pick another one.');
-  let res; try { res = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(180000) }); } catch (e) { throw new UserError(`Download failed (${e.cause?.code || e.message}).`, 'Try again, or pick another one.'); }
+  let res; try { res = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(180000) }); } catch (e) { throw noAnswer('Download failed', url, e, 'Or pick another one.', ADDRESSES); }
   if (!res.ok) throw new UserError(`Download failed (${res.status}).`, 'The file may have moved: pick another one.');
   const type = res.headers.get('content-type') || '';
   if (/text\/html|application\/json/i.test(type)) throw new UserError(`The link gave a web page, not a ${what}.`, 'Pick another one, or save it by hand and add the file.');

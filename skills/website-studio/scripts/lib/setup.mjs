@@ -6,6 +6,7 @@ import { UserError, dropFolder, printResult, putInPlace, say, studioHome } from 
 import { findBrowser, withBrowser } from './browser.mjs';
 import { clearDoctorCache, doctorReport } from './doctor.mjs';
 import { unzipTo } from './zip.mjs';
+import { noAnswer } from './net.mjs';
 
 const LIST = 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json';
 export const platformName = (os = process.platform, cpu = process.arch) => ({ 'win32 x64': 'win64', 'win32 arm64': 'win64', 'win32 ia32': 'win32', 'darwin x64': 'mac-x64', 'darwin arm64': 'mac-arm64', 'linux x64': 'linux64' }[`${os} ${cpu}`] || null);
@@ -13,9 +14,9 @@ const starts = async () => { try { return (await withBrowser(async (b) => { cons
 
 async function getBrowser() {
   const name = platformName(); if (!name) throw new UserError(`There is no small browser for ${process.platform} on ${process.arch}.`, 'Install Chromium with the system\'s package manager, or: npx -y playwright install --with-deps chromium');
-  let list; try { const r = await fetch(LIST, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); list = await r.json(); } catch (e) { throw new UserError(`The list of browser versions could not be fetched (${e.message}).`, 'Check the internet connection, or install Google Chrome from https://www.google.com/chrome/'); }
+  let list; try { const r = await fetch(LIST, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); list = await r.json(); } catch (e) { throw noAnswer('The list of browser versions could not be fetched', LIST, e, 'Or install Google Chrome from https://www.google.com/chrome/'); }
   const { version, downloads } = list.channels.Stable; const hit = downloads['chrome-headless-shell'].find((d) => d.platform === name); if (!hit || !/^https:\/\/storage\.googleapis\.com\/chrome-for-testing-public\//.test(hit.url)) throw new UserError('The download address looks unexpected, so nothing was fetched.', 'Install Google Chrome from https://www.google.com/chrome/');
-  say(`> Getting Chrome headless shell ${version} for ${name}...`); const r = await fetch(hit.url, { signal: AbortSignal.timeout(600000) }); if (!r.ok) throw new UserError(`The browser could not be fetched (HTTP ${r.status}).`, 'Try again later.');
+  say(`> Getting Chrome headless shell ${version} for ${name}...`); const r = await fetch(hit.url, { signal: AbortSignal.timeout(600000) }).catch((e) => { throw noAnswer('The browser could not be fetched', hit.url, e); }); if (!r.ok) throw new UserError(`The browser could not be fetched (HTTP ${r.status}).`, 'Try again later.');
   const size = Number(r.headers.get('content-length')) || 0; const parts = []; let got = 0; let shown = 0; for await (const c of r.body) { parts.push(c); got += c.length; if (size && got / size >= shown + 0.25) { shown = Math.floor((got / size) * 4) / 4; say(`  ${Math.round(shown * 100)} % of ${Math.round(size / 1e6)} MB`); } }
   if (size && got !== size) throw new UserError('The download stopped early.', 'Run the same command again.');
   const home = path.join(studioHome(), 'browser'); const temp = `${home}.new`; dropFolder(temp, { must: true }); unzipTo(Buffer.concat(parts), path.join(temp, version)); dropFolder(home, { must: true }); putInPlace(temp, home); return { version, dir: home, megabytes: Math.round(got / 1e6) };

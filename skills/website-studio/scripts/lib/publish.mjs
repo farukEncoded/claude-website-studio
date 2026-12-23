@@ -9,6 +9,7 @@ import { remember } from './revise.mjs';
 import { git, github } from './tools.mjs';
 import { filesIn } from './zip.mjs';
 import { cleaned } from './hidden.mjs';
+import { inCloud } from './net.mjs';
 
 const MARK = '.website-studio.json';
 const POLICY = 'https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits';
@@ -34,7 +35,8 @@ async function live(url, want, minutes = 5) {
 }
 
 async function toGithub(dir, args) {
-  const site = readSite(dir); const g = git(); const gh = github(); const before = site.publish?.to === 'github' ? site.publish : null;
+  const site = readSite(dir);
+  if (inCloud()) throw new UserError('A cloud session may write only to the repository it was started with, so it cannot make or change another one.', site.publish?.source ? `This website is published from its own repository: run site.mjs build "${dir}", commit and push. ${site.publish.url} follows as soon as it is on the branch main.` : `Put the finished website into this repository: site.mjs publish "${dir}" --to folder --out docs. Commit and push it; when it is on the branch main, the person opens Settings → Pages on GitHub and chooses "Deploy from a branch", main, /docs.`); const g = git(); const gh = github(); const before = site.publish?.to === 'github' ? site.publish : null;
   if (!g || !gh) throw new UserError(`${!g ? 'git' : 'GitHub\'s program gh'} is not installed yet.`, 'site.mjs doctor says how to get it. Without GitHub: site.mjs pack <dir> makes a ZIP for any web host.');
   if (!gh.user) throw new UserError('Nobody is logged in to GitHub on this computer.', 'The person runs "gh auth login" in a terminal and confirms in the browser. A free account is enough: https://github.com/signup');
   const [owner, repo] = args.repo ? (String(args.repo).includes('/') ? String(args.repo).split('/') : [gh.user, String(args.repo)]) : before ? before.repo.split('/') : [gh.user, slugify(site.name, 60) || 'website']; if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo)) throw new UserError(`"${repo}" cannot be the name of a repository.`, 'Use letters, digits and hyphens.');

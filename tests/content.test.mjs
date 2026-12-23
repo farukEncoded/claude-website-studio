@@ -17,7 +17,7 @@ import { guessType, skeleton, siteTypes } from '../skills/website-studio/scripts
 import { dnsHelp, secretsIn } from '../skills/website-studio/scripts/lib/publish.mjs';
 import { address, isAddress } from '../skills/website-studio/scripts/lib/pictures.mjs';
 import { factsIn } from '../skills/website-studio/scripts/lib/context.mjs';
-import { canUseProxy, clone, loadPreset, nearest, parseArgs, proxyEnv, slugify } from '../skills/website-studio/scripts/lib/util.mjs';
+import { canUseProxy, clone, loadPreset, nearest, parseArgs, proxyEnv, restart, slugify } from '../skills/website-studio/scripts/lib/util.mjs';
 import { everything } from './everything.mjs';
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-content-')); test.after(() => fs.rmSync(TMP, { recursive: true, force: true }));
@@ -164,4 +164,5 @@ test('small helpers', () => {
   const a = parseArgs(['dir', 'hero.title=a=b', '--page', 'about', '--show', '--lang=en,es'], { booleans: ['show'] }); assert.deepEqual(a._, ['dir', 'hero.title=a=b']); assert.equal(a.page, 'about'); assert.equal(a.show, true); assert.equal(a.lang, 'en,es');
   assert.equal(canUseProxy('22.15.0'), false); assert.equal(canUseProxy('22.21.0'), true); assert.equal(canUseProxy('23.9.0'), false); assert.equal(canUseProxy('24.1.0'), true); assert.equal(proxyEnv({}, '24.1.0'), null); assert.equal(proxyEnv({ HTTPS_PROXY: 'http://p:1' }, '22.15.0'), null);
   const e = proxyEnv({ HTTPS_PROXY: 'http://p:1', NO_PROXY: 'intern' }, '24.1.0'); assert.equal(e.NODE_USE_ENV_PROXY, '1'); assert.equal(e.NO_PROXY, 'intern,localhost,127.0.0.1,::1'); assert.equal(proxyEnv(e, '24.1.0'), null, 'only once');
+  const nodes = ['/not/there', process.execPath]; assert.equal(restart({}, '22.15.0', nodes), null); assert.equal(restart({}, '20.1.0', nodes), null, 'the same program again would help nobody'); assert.equal(restart({ HTTPS_PROXY: 'http://p:1' }, '22.15.0', []), null); assert.equal(restart({ HTTPS_PROXY: 'http://p:1' }, '24.1.0', []).env.NODE_USE_ENV_PROXY, '1');
 });

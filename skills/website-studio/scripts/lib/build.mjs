@@ -130,7 +130,7 @@ export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId =
   for (const lang of langs) {
     const f = await siteFonts({ fonts: look.fonts, kind: look.kind, texts: [texts[lang]], own: { head: ownHead, body: ownBody }, standIn: look.standIn, heading: headingStyle(lookCss(look.id)) });
     for (const x of f.files) fontFiles.set(x.name, x.from); if (lang === site.lang) preload = f.preload; f.families.forEach((x) => families.add(x)); css.push(...f.css.split('\n').filter((l) => l && !css.includes(l)));
-    for (const m of f.missing) problem('warning', 'fonts', `The font ${m.family} could not be loaded (${m.why}); a font of the visitor's device is used instead.`, m.why.startsWith('no internet') ? 'Build again when the computer is online.' : 'Check the name on https://fonts.google.com');
+    for (const m of f.missing) problem('warning', 'fonts', `The font ${m.family} could not be loaded (${m.why}); a font of the visitor's device is used instead.`, m.fix);
     const cw = f.replaced ? Math.max(0.64, look.cw) : ownHead ? Math.max(0.66, look.cw) : look.cw;
     vars.push(`${lang === site.lang ? ':root' : `html[lang="${lang}"]`}{--head:${f.stacks.head};--body:${f.stacks.body};--mono:${f.stacks.mono};--cw:${cw}}`);
   }

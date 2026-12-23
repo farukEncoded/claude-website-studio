@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { IS_WIN, IS_MAC, UserError, dropFolder, isDir, isFile, studioHome, which } from './util.mjs';
 import { readConfig } from './config.mjs';
+import { noAnswer, passing } from './net.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Wait for `promise`, but no longer than `ms`. The timer is taken away afterwards, or it would keep the command running. */
@@ -96,8 +97,9 @@ class Page {
   async goto(url, { timeout = 30000, quiet = 350 } = {}) {
     this.console = []; this.failed = []; this.responses.clear(); this.inflight.clear();
     let off; const loaded = new Promise((r) => { off = this.conn.on(this.sessionId, 'Page.loadEventFired', r); });
-    const nav = await this.send('Page.navigate', { url }, timeout);
-    if (nav.errorText) { off(); throw new UserError(`Could not open ${url} (${nav.errorText.replace('net::', '')}).`, 'Check the address, and that the site or its local server is running.'); }
+    let nav = await this.send('Page.navigate', { url }, timeout);
+    if (passing(nav.errorText)) { await wait(500); nav = await this.send('Page.navigate', { url }, timeout); }
+    if (nav.errorText) { off(); throw noAnswer(`Could not open ${url}`, url, nav.errorText); }
     await within(loaded, timeout); off();
     const end = Date.now() + 6000;
     while (Date.now() < end && (this.inflight.size || Date.now() - this.lastTraffic < quiet)) await wait(50);

@@ -6,6 +6,7 @@ import { expandHome, isDir, isFile, loadPreset, printResult, readJson } from './
 import { effectiveDefaults, readConfig } from './config.mjs';
 import { doctorReport } from './doctor.mjs';
 import { patchState, readState, skillInfo, updateOffer } from './update.mjs';
+import { inCloud } from './net.mjs';
 
 /** Plain sentences about what works right now, and at most two additions that would help most. */
 export function capabilities(ready) {
@@ -57,9 +58,10 @@ export async function cmdStart(args) {
   printResult({
     version: info.version, firstRun, ready: doctor.ok, ...doctor.ready, missing: doctor.checks.filter((c) => c.level !== 'optional' && c.status !== 'ok').map((c) => ({ what: c.label, detail: c.detail, fix: c.fix })), canDo: cap.can, couldAdd: cap.add,
     defaults: { mode: eff.mode, type: eff.type, goal: eff.goal, languages: eff.languages, look: eff.look, brand: eff.brand, publish: eff.publish, outputDir: eff.outputDir }, update, recent, ideas: ideas.map(slim(args.for)),
+    ...(inCloud() ? { cloud: 'This session runs on a computer that is taken away afterwards. New websites go into the repository; what should last must be committed and pushed. Read references/setup.md, "In the cloud".' } : {}),
   }, args.json, (r) => [
     r.update ? `Update available: ${r.update.latest} (you have ${r.update.installed})\n${r.update.notes.map((n) => `  - ${n}`).join('\n')}\n` : '', r.firstRun ? `Welcome to Website Studio ${r.version}.` : `Website Studio ${r.version}`, 'Works on this computer now:', ...r.canDo.map((c) => `  - ${c}`),
-    r.missing.length ? `Missing:\n${r.missing.map((m) => `  - ${m.what}: ${m.detail}`).join('\n')}` : '', r.couldAdd.length ? `Could add:\n${r.couldAdd.map((a) => `  - ${a.what} (${a.cost}): ${a.why}`).join('\n')}` : '', r.recent.length ? `Recent websites:\n${r.recent.map((p) => `  - ${p.name}: ${p.published || p.dir}`).join('\n')}` : '', 'Try:', ...r.ideas.map((i) => `  "${i.prompt}"`)].filter(Boolean).join('\n'));
+    r.cloud || '', r.missing.length ? `Missing:\n${r.missing.map((m) => `  - ${m.what}: ${m.detail}`).join('\n')}` : '', r.couldAdd.length ? `Could add:\n${r.couldAdd.map((a) => `  - ${a.what} (${a.cost}): ${a.why}`).join('\n')}` : '', r.recent.length ? `Recent websites:\n${r.recent.map((p) => `  - ${p.name}: ${p.published || p.dir}`).join('\n')}` : '', 'Try:', ...r.ideas.map((i) => `  "${i.prompt}"`)].filter(Boolean).join('\n'));
 }
 
 export async function cmdIdeas(args) {

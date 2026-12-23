@@ -5,8 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isFile, loadPreset, putInPlace, slugify, studioHome } from './util.mjs';
 import { ownStandIn, standInCss } from './standins.mjs';
+import { whyNot } from './net.mjs';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+/** Why a font is missing, and what helps. */
+const reason = (e) => (e?.status === 400 || e?.status === 404 ? { why: 'Google Fonts has no family with this name', fix: 'Check the name on https://fonts.google.com' } : e?.message === 'offline' ? { why: 'this build asks for nothing online', fix: 'Build again without WEBSITE_STUDIO_OFFLINE.' } : (({ why, fix }) => ({ why, fix: `${fix} Then build again.` }))(whyNot('https://fonts.googleapis.com', e)));
 const cacheDir = () => path.join(studioHome(), 'fonts');
 /** WEBSITE_STUDIO_OFFLINE=1 builds without asking for anything: with the fonts of the visitor, or those already here. */
 const get = async (url) => { if (process.env.WEBSITE_STUDIO_OFFLINE) throw new Error('offline'); return fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); };
@@ -56,7 +59,7 @@ export const ownSpecs = (name) => [`${name}:ital,wght@0,400..700;1,400..700`, `$
 /**
  * fonts: { head, body, mono, load[] }, texts: everything that will be shown.
  * standIn: { head, body } as in presets/looks.json; heading: how the look sets its headings (for fonts of the person's own).
- * Returns { css, files: [{ from, name }], preload: [name], main: { head, body }, stacks: { head, body, mono }, missing: [family] }.
+ * Returns { css, files: [{ from, name }], preload: [name], main: { head, body }, stacks: { head, body, mono }, missing: [{ family, why, fix }] }.
  */
 export async function siteFonts({ fonts, kind = 'sans', texts, own = {}, standIn = null, heading = {} }) {
   const chars = new Set(); for (const t of texts) for (const c of t) chars.add(c.codePointAt(0));
@@ -66,7 +69,7 @@ export async function siteFonts({ fonts, kind = 'sans', texts, own = {}, standIn
     let faces = null; let last;
     for (const s of [].concat(specs)) { try { faces = await familyFaces(s); break; } catch (e) { last = e; if (e.status !== 400 && e.status !== 404) break; } }
     const family = [].concat(specs)[0].split(':')[0];
-    if (!faces) { missing.push({ family, why: last?.status === 400 || last?.status === 404 ? 'Google Fonts has no family with this name' : 'no internet connection to Google Fonts' }); return; }
+    if (!faces) { missing.push({ family, ...reason(last) }); return; }
     const need = faces.map((f) => ({ ...f, pairs: parseRange(f.range) })).filter((f) => wanted.some((c) => covers(f.pairs, c)));
     const ok = have.get(family) || new Set(); for (const c of wanted) if (faces.some((f) => covers(parseRange(f.range), c))) ok.add(c); have.set(family, ok);
     picked.push(...need);
@@ -93,7 +96,7 @@ export async function siteFonts({ fonts, kind = 'sans', texts, own = {}, standIn
     }
   }
   const files = []; const seen = new Map(); const css = [];
-  await Promise.all(picked.map(async (f) => { try { f.from = await faceFile(f); } catch { if (!missing.some((x) => x.family === f.family)) missing.push({ family: f.family, why: 'no internet connection to Google Fonts' }); } }));
+  await Promise.all(picked.map(async (f) => { try { f.from = await faceFile(f); } catch (e) { if (!missing.some((x) => x.family === f.family)) missing.push({ family: f.family, ...reason(e) }); } }));
   for (const f of picked) {
     if (!f.from) continue; const name = path.basename(f.from);
     if (!seen.has(name)) { seen.set(name, f); files.push({ from: f.from, name }); }

@@ -36,6 +36,18 @@ test('the check finds known faults and says how to fix them', { skip }, async ()
   assert.ok(r.findings.some((f) => f.code === 'link-broken' && /drawn\.html/.test(f.what)), 'also inside a drawing'); assert.ok(r.findings.every((f) => f.what && f.fix && f.sizes), 'every finding says what and how'); assert.deepEqual(r.unfinished, []);
 });
 
+test('a file that a busy computer lost for a moment is looked at again', { skip }, async () => {
+  const pic = picture(300, 200, [200, 80, 80]); let pages = 0; const lost = [];
+  const web = http.createServer((q, r) => {
+    const n = q.url.match(/^\/pic-(\d+)\.png$/)?.[1];
+    if (n === '1') { lost.push(q.url); return q.socket.destroy(); }       // only the picture of the first visit is lost
+    if (!n && q.url !== '/') { r.writeHead(204); return r.end(); }          // the browser also asks for an icon
+    r.writeHead(200, { 'Content-Type': n ? 'image/png' : 'text/html' }); r.end(n ? pic : `<!DOCTYPE html><html lang="en"><head><title>One picture</title><meta name="viewport" content="width=device-width"></head><body><h1>One picture</h1><img src="/pic-${++pages}.png" width="300" height="200" alt="A red square"></body></html>`);
+  }); await new Promise((r) => web.listen(0, '127.0.0.1', r));
+  const r = await withBrowser((b) => checkPages(b, [{ url: `http://127.0.0.1:${web.address().port}/`, name: 'index' }], { sizes: ['phone'], links: false })); web.close(); web.closeAllConnections?.();
+  assert.ok(lost.length > 0); assert.equal(pages, 2, 'one visit more'); assert.deepEqual(r.findings.filter((f) => f.code === 'picture-broken'), []);
+});
+
 test('every kind of section, on phone and computer, has no fault', { skip }, async () => {
   const dir = writeEverything(path.join(TMP, 'all'), { look: 'orbit', languages: [] }); const built = await buildSite(dir); assert.deepEqual(built.problems.filter((p) => p.level === 'error'), []); const s = await serve(built.out);
   const r = await withBrowser((b) => checkPages(b, built.pages.map((p) => ({ url: s.url + p.file, name: p.file.replace('.html', '') })), { own: true, sample: true, sizes: ['phone', 'computer'] })); await s.close();
@@ -107,6 +119,7 @@ test('an old website is read, and what the new one lacks is named', { skip }, as
   const old = await serve(writeOldSite(path.join(TMP, 'old'))); const dir = path.join(TMP, 'new-garage');
   try {
     const read = await site('context', old.url, '--out', dir, '--pages', '10'); assert.equal(read.status, 0, read.all); assert.ok(read.data.facts.phones.some((p) => /555 0110/.test(p))); assert.ok(read.data.pages.length >= 4); assert.ok(!fs.existsSync(path.join(dir, 'site.json')), 'reading makes no website');
+    const words = fs.readFileSync(read.data.pages.find((p) => p.name === 'contact').file, 'utf8'); assert.match(words, /Breakdown service at night ?: \+1 555 0187/); assert.ok(!/\.night|color:|top:0/.test(words), 'style sheets are not text');
     const made = await site('new', "Miller's Garage", '--type', 'trades', '--out', dir); assert.equal(made.status, 0, made.all); const s = readSite(dir); s.sample = true; s.contact = { phone: '+1 555 0110' }; s.pages = [{ slug: 'index', title: "Miller's Garage", description: 'Repairs, inspections and tyres for every make, with the price before we start, in our workshop on Station Road.', sections: [{ kind: 'hero', title: 'You know the price before we start', text: 'Repairs, inspections and tyres.', button: { text: 'Call the workshop', to: 'phone' } }] }]; writeSite(dir, s);
     const c = await site('compare', dir); assert.equal(c.status, 0, c.all); const what = JSON.stringify(c.data.missing); assert.match(what, /garage@example\.com/); assert.match(what, /\$79\.50|Price|price/); assert.ok(c.data.redirects && Object.keys(c.data.redirects).length >= 2, 'old addresses are listed');
   } finally { await old.close(); }

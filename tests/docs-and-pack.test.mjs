@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { skillFiles, releaseNotes } from '../tools/pack.mjs';
+import { fileList, skillFiles, releaseNotes } from '../tools/pack.mjs';
 import { unzip, unzipTo, zip } from '../skills/website-studio/scripts/lib/zip.mjs';
 import { FIELDS } from '../skills/website-studio/scripts/lib/content.mjs';
 import { allLooks } from '../skills/website-studio/scripts/lib/looks.mjs';
@@ -75,6 +75,10 @@ test('the release archive holds the skill folder and opens again', () => {
 
 test('an archive cannot write outside its folder', () => {
   const bad = zip([{ name: '../outside.txt', data: Buffer.from('no') }]); assert.throws(() => unzipTo(bad, path.join(ROOT, 'tests', 'out', 'zip')), /unsafe name/); assert.ok(!fs.existsSync(path.join(ROOT, 'tests', 'out', 'outside.txt')));
+});
+
+test('the list of files is complete (after adding or removing one: node tools/pack.mjs --list)', () => {
+  assert.equal(read(SKILL, 'files.txt'), fileList(SKILL)); assert.ok(fileList(SKILL).split('\n').includes('scripts/lib/net.mjs')); assert.ok(!/website-studio\/|\\|\.\./.test(fileList(SKILL)));
 });
 
 test('release notes come from the entry of that version only', () => {

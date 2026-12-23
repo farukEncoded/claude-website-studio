@@ -10,6 +10,7 @@ import { serve } from './serve.mjs';
 import { decodePng } from './png.mjs';
 import { luminance } from './colors.mjs';
 import { address, isAddress } from './pictures.mjs';
+import { passing } from './net.mjs';
 import { audit, focusTest, hideText, jumping, menuTest, settle, showText, wander } from './page-audit.mjs';
 
 export const SIZES = { phone: { width: 360, height: 740, mobile: true }, tablet: { width: 768, height: 1024, mobile: true }, computer: { width: 1280, height: 800 } };
@@ -108,7 +109,7 @@ async function deadForms(page) {
 
 // ---------------- one page at one size ----------------
 
-async function visit(browser, url, size, { own, sample, start = true, stage = {} }) {
+async function visit(browser, url, size, { own, sample, start = true, stage = {} }, again = true) {
   const page = await browser.page(SIZES[size]); const found = []; const { width, height } = SIZES[size];
   try {
     stage.at = 'opening the page'; if (size === 'phone') await page.send('Network.setCacheDisabled', { cacheDisabled: true });      // the weight of a first visit, also when another size was here before
@@ -126,6 +127,8 @@ async function visit(browser, url, size, { own, sample, start = true, stage = {}
       const others = [...new Set(files.map((f) => new URL(f.url).host))].filter((x) => x !== host && !(!own && sameSite(x, host))); if (others.length) found.push({ code: 'others', own, count: others.length, list: others.slice(0, 5).join(', ') + (others.length > 5 ? ' …' : '') });
       for (const x of [...new Set(page.console)].slice(0, 2)) found.push({ code: 'script-error', text: x.slice(0, 160) });
     }
+    // A busy computer runs out of connections for a moment: that says nothing about the page, so look once more.
+    if (again && page.failed.some((f) => passing(f.error) && new URL(f.url).host === host)) return visit(browser, url, size, { own, sample, start, stage }, false);
     return { size, found, texts: r.probe.length, measured: c.measured, bytes, links: r.links, height: r.height, measures: r.measures, title: r.title };
   } finally { await page.close(); }
 }
