@@ -49,6 +49,7 @@ the domain was bought:
 | `www.example.com` | CNAME `www` | `<account>.github.io` |
 | `example.com` | four A records `@` | 185.199.108.153 · 185.199.109.153 · 185.199.110.153 · 185.199.111.153 |
 
+- Back to the free address: `site publish <p> --domain none --yes`.
 - Changing or adding only these lines keeps their email working; MX records stay as they are.
 - It takes minutes to a day until everyone sees it. The lock (https) follows by itself, up to a day later; then switch on
   "Enforce HTTPS" under Settings → Pages of the repository.

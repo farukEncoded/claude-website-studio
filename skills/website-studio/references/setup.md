@@ -4,7 +4,7 @@
 
 | Part | Why | Usually there? |
 |---|---|---|
-| Node.js 22+ | runs the skill | often not: `scripts/bootstrap.ps1` (winget, else a private copy) or `scripts/bootstrap.sh` (Homebrew on macOS, else a private copy, checksum verified) |
+| Node.js 22+ | runs the skill | often not: `scripts/bootstrap.ps1` or `scripts/bootstrap.sh` puts a private copy into the skill's own folder (no password, checksum verified); winget or Homebrew only if that fails |
 | A Chromium browser | pictures, checks, smaller photos | yes: Chrome, Edge, Brave, Chromium. Else `site setup --yes` gets Google's small one (about 130 MB) into the skill's own folder |
 | git and `gh` | only for GitHub Pages | `site doctor` says how |
 
@@ -43,7 +43,8 @@ at it yet, and let them open `docs/index.html` before anything is published.
 
 | What they see | Do |
 |---|---|
-| "Node.js is too old" | `scripts/bootstrap.ps1` / `bootstrap.sh`, then a new terminal |
+| "Node.js is too old" | `scripts/bootstrap.ps1` / `bootstrap.sh` |
+| "node" is unknown right after installing it | programs that were open keep the old search path: write the full path the script printed instead of `node`; after a restart of the app plain `node` works |
 | No browser found, although there is one | `site config set-tool browser "<path to chrome or msedge>"` |
 | The browser does not start (Linux, containers) | `sudo npx -y playwright install-deps chromium`, then `site doctor --fresh` |
 | Fonts could not be fetched | no internet: the site is built with fonts of the system; build again later |

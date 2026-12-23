@@ -16,7 +16,7 @@ const run = (words) => `node "${SITE_JS}" ${words}`;
 /** Where git comes from, in one line for this system. */
 const GET = {
   git: { win32: 'winget install --id Git.Git -e', darwin: 'xcode-select --install', linux: 'sudo apt-get install -y git' },
-  gh: { win32: 'winget install --id GitHub.cli -e', darwin: 'brew install gh', linux: 'https://github.com/cli/cli/blob/trunk/docs/install_linux.md' },
+  gh: { win32: 'winget install --id GitHub.cli -e', darwin: 'brew install gh   (no Homebrew? The installer on https://cli.github.com)', linux: 'https://github.com/cli/cli/blob/trunk/docs/install_linux.md' },
 };
 const get = (what) => GET[what][process.platform] || GET[what].linux;
 

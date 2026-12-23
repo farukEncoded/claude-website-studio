@@ -167,6 +167,7 @@ After a first finished site, offer once to keep its language, colour and look as
 
 0. No Node.js 22+: say it is needed, show the plan (`powershell -ExecutionPolicy Bypass -File scripts/bootstrap.ps1
    -PlanOnly` or `bash scripts/bootstrap.sh --plan`), and on their yes run it without the plan flag.
+   This session does not know `node` yet then: write the full path the script prints in its place, in every command.
 1. `site doctor --json` says what is there. Most computers need nothing: Chrome, Edge, Brave or Chromium is enough.
 2. No browser found → `site setup --json` shows what it would get and how big; after their yes `site setup --yes`.
 3. Trouble, cloud sessions, chat apps: `references/setup.md`.
