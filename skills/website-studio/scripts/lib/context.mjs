@@ -44,7 +44,7 @@ function readPage() {
     if (!text) continue; const kind = h ? h.tagName.toLowerCase() : row ? 'row' : b.closest('li') ? 'li' : b.closest('blockquote') ? 'quote' : /^(BUTTON)$/.test(b.tagName) || b.closest('button') ? 'button' : 'p';
     blocks.push({ kind, text: text.slice(0, 3000), area: area(b), ...(b.checkVisibility({ visibilityProperty: true }) ? {} : { hidden: true }) });
   }
-  const links = [...document.querySelectorAll('a[href]')].filter((a) => !consent(a)).map((a) => ({ text: clean(a.innerText || a.getAttribute('aria-label') || a.title || a.querySelector('img')?.alt), href: a.href, area: area(a) }));
+  const links = [...document.querySelectorAll('a[href]')].filter((a) => !consent(a)).map((a) => ({ text: clean(a.innerText || a.getAttribute('aria-label') || (a.ownerSVGElement ? a.textContent : a.title) || a.querySelector('img')?.alt), href: a.ownerSVGElement ? new URL(a.getAttribute('href'), document.baseURI).href : a.href, area: area(a) }));
   const pics = []; const shown = (e) => { const r = e.getBoundingClientRect(); return { sw: Math.round(r.width), sh: Math.round(r.height) }; };
   for (const i of document.images) { const src = i.currentSrc || i.src; if (/^https?:/.test(src)) pics.push({ src, alt: clean(i.alt), w: i.naturalWidth, h: i.naturalHeight, ...shown(i), area: area(i), logo: /logo/i.test(`${src} ${i.alt} ${i.className} ${i.parentElement?.className || ''}`) || Boolean(i.closest('header a[href="/"],a.logo,.logo')) }); }
   for (const e of document.querySelectorAll('section,div,header,a,span,li,figure')) { const m = getComputedStyle(e).backgroundImage.match(/url\("(https?:[^"]+)"\)/); if (m) pics.push({ src: m[1], alt: '', w: 0, h: 0, ...shown(e), area: area(e), background: true }); }

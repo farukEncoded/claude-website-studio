@@ -22,7 +22,7 @@ Thanks for helping. Small, focused pull requests are easiest to review.
 | The HTML of a section | `skills/website-studio/scripts/lib/render.mjs`, its fields in `scripts/lib/content.mjs` and `references/sections.md` |
 | What the check measures | `scripts/lib/page-audit.mjs` (runs in the page), its words and fixes in `scripts/lib/check.mjs` |
 | Languages and small words | `presets/languages.json`, `presets/strings.json` |
-| Sample sites and the showcase | `examples/`, `showcase/`, built by `tools/showcase.mjs` |
+| Sample sites and the showcase | `examples/`, `showcase/`, built by `node tools/showcase.mjs _site --check`; `--readme` also renews the picture in the README |
 
 ## Rules
 

@@ -41,11 +41,12 @@ function structured(c) {
  * Builds the project. Options: out (folder), look (style id instead of the one in site.json), browser (an open one),
  * light (no share picture, no files outside `out`): for quick comparisons.
  */
-export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId = null, accent = null, browser = null, light = false } = {}) {
+export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId = null, accent = null, browser = null, light = false, url = null } = {}) {
   const started = Date.now(); const raw = readSite(dir); const { site, problems } = prepare(raw, dir);
   const problem = (level, where, what, fix) => { if (!problems.some((p) => p.where === where && p.what === what)) problems.push({ level, where, what, fix }); };
   const look = getLook(lookId || site.look.style || 'ledger'); look.top = look.top || 'hero';
   const colors = palette(look, accent || site.look.accent, { paper: site.look.paper, ink: site.look.ink, deep: site.look.dark, tint: site.look.tint });
+  if (url) site.url = url;
   if (site.url) site.url = `${String(site.url).replace(/index\.html$/, '').replace(/\/+$/, '')}/`;
   const langs = [site.lang, ...(site.languages || []).filter((l) => l !== site.lang)];
   const cache = path.join(dir, '.studio', 'cache'); const jobs = new Map(); const copies = new Map(); const credits = new Map(); const altMissing = new Set();
@@ -74,6 +75,9 @@ export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId =
   const unknown = onPhoto.filter((x) => !(x.key in known)); if (unknown.length && canResize) { try { const got = await brightness(await web(), unknown.map((x) => x.f)); unknown.forEach((x, i) => { known[x.key] = got[i]; }); fs.mkdirSync(cache, { recursive: true }); writeJson(path.join(cache, 'brightness.json'), known); } catch { /* the usual shade then */ } }
   const shade = (ref) => { const f = locate(ref).file; const b = isFile(f) ? known[fileInfo(f).hash] : null; if (!b) return null; const { bg, fg } = colors.tones.dark; const words = Math.min(0.86, Math.max(0.42, veil(b.words, bg, fg) + 0.04)); const dim = Math.max(0, words - 0.34); const pc = (x) => Math.round(x * 100); return { bright: words > 0.58, dim: pc(dim), words: pc(1 - (1 - words) / (1 - dim)), top: pc(Math.max(0.3, 1 - (1 - Math.min(0.86, veil(b.top, bg, fg) + 0.06)) / (1 - dim))) }; };
 
+  // ---- the picture for shared links: an own one, or the first photo (looked at now, so that its credit is on the pages) ----
+  if (site.share && !photo(site.share, 'share')) delete site.share; const cardPhoto = site.share || site.pages[0]?.sections?.find((s) => s.photo)?.photo || null;
+
   // ---- pages ----
   const pages = []; const share = light ? null : 'share.jpg'; const texts = {};
   const js = fs.readFileSync(path.join(SKILL_DIR, 'styles', 'site.js'), 'utf8');
@@ -100,7 +104,9 @@ export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId =
         const css = p.focus ? ` style="--fx:${h(p.focus)}"` : '';
         return `<img src="${up}${best.url}"${set} width="${p.info.width}" height="${p.info.height}" alt="${h(plain(t(alt || '')))}"${css}${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
       };
-      c.custom = (s) => { if (s.html) return String(s.html); const f = path.resolve(dir, /[/\\]/.test(s.file || '') ? s.file : `custom/${s.file}`); if (!f.startsWith(path.resolve(dir)) || !isFile(f)) { c.problem('error', c.where, `The file custom/${s.file} does not exist.`, 'Create it, or remove this section.'); return ''; } const local = main ? null : f.replace(/(\.\w+)$/, `.${lang}$1`); return fs.readFileSync(local && isFile(local) ? local : f, 'utf8').replace(/(src|href|poster)="(photos|files)\/([^"]+)"/g, (m, a, kind, name) => { if (kind === 'files') { const r = c.file(`files/${name}`); return r ? `${a}="${r}"` : m; } return `${a}="${c.full(name)}"`; }).replace(/\{\{up\}\}/g, up); };
+      /** An <img> written by hand gets its real size and the smaller versions for phones, like all the others. */
+      const ownImage = (tag, name) => { const p = photo(name, c.where); if (!p) return tag; const v = variants(p); const best = v.find((x) => x.w >= 900) || v[v.length - 1]; const more = v.length > 1 && !/\ssrcset=/.test(tag) ? ` srcset="${v.map((x) => `${up}${x.url} ${x.w}w`).join(', ')}"${/\ssizes=/.test(tag) ? '' : ' sizes="100vw"'}` : ''; return tag.replace(/\s(?:width|height)="[^"]*"/g, '').replace(/\ssrc="photos\/[^"]+"/, () => ` src="${up}${best.url}"${more} width="${p.info.width}" height="${p.info.height}"`); };
+      c.custom = (s) => { if (s.html) return String(s.html); const f = path.resolve(dir, /[/\\]/.test(s.file || '') ? s.file : `custom/${s.file}`); if (!f.startsWith(path.resolve(dir)) || !isFile(f)) { c.problem('error', c.where, `The file custom/${s.file} does not exist.`, 'Create it, or remove this section.'); return ''; } const local = main ? null : f.replace(/(\.\w+)$/, `.${lang}$1`); return fs.readFileSync(local && isFile(local) ? local : f, 'utf8').replace(/<img\b[^>]*?\ssrc="photos\/([^"]+)"[^>]*>/g, ownImage).replace(/(src|href|poster)="(photos|files)\/([^"]+)"/g, (m, a, kind, name) => { if (kind === 'files') { const r = c.file(`files/${name}`); return r ? `${a}="${r}"` : m; } return `${a}="${c.full(name)}"`; }).replace(/\{\{up\}\}/g, up); };
       c.credits = () => [...credits.values()].filter((x, i, a) => a.indexOf(x) === i).map((x) => inline(x, c.link));
       c.langs = page.slug === '404' ? [] : langs.map((l) => ({ code: l, native: langInfo(l).native, href: l === lang ? pageFile(page) : `${up}${l === site.lang ? '' : `${l}/`}${pageFile(page)}` }));
       c.head = (body) => {
@@ -155,7 +161,7 @@ export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId =
   }
 
   // ---- small photo versions, share picture, icon: only what is new ----
-  const todo = [...jobs.values()].filter((j) => !isFile(j.out)); const shareKey = light ? null : path.join(cache, `share-${sha(JSON.stringify([site.name, site.pages[0]?.sections?.[0]?.title, cssHash, site.pages[0]?.sections?.[0]?.photo || '', 3]))}.jpg`); const iconKey = light ? null : path.join(cache, `icon-${sha(iconSvg(site, colors))}.png`);
+  const card = cardPhoto && locate(cardPhoto); const todo = [...jobs.values()].filter((j) => !isFile(j.out)); const shareKey = light ? null : path.join(cache, `share-${sha(JSON.stringify([site.name, site.pages[0]?.title, site.pages[0]?.sections?.find((s) => s.kind === 'hero')?.title, cssHash, Boolean(site.share), card && isFile(card.file) ? [fileInfo(card.file).hash, card.focus] : '', 5]))}.jpg`); const iconKey = light ? null : path.join(cache, `icon-${sha(iconSvg(site, colors))}.png`);
   const needShare = !light && canResize && (!isFile(shareKey) || !isFile(iconKey));
   if (todo.length || needShare) {
     if (todo.length > 6) say(`> Preparing ${todo.length} pictures...`);
@@ -163,7 +169,7 @@ export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId =
       const b = await web();
       await resizeAll(b, todo);
       for (const [rel, j] of jobs) if (isFile(j.out)) copy(rel, j.out);
-      if (needShare) { const { shareImages } = await import('./share.mjs'); await shareImages(b, { site, out, dir, colors, look, shareKey, iconKey, photo: site.pages[0]?.sections?.find((s) => s.photo)?.photo, locate, lang: site.lang, stack: vars[0] }); }
+      if (needShare) { const { shareImages } = await import('./share.mjs'); await shareImages(b, { site, out, dir, colors, look, shareKey, iconKey, photo: cardPhoto, locate, lang: site.lang, stack: vars[0] }); }
     } catch (e) { if (e instanceof UserError || !browser) problem('warning', 'pictures', `The browser could not prepare the pictures (${e.message}).`, 'Run site.mjs doctor'); else throw e; }
   }
   await mine?.close();

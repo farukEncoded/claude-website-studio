@@ -49,7 +49,7 @@ export function everything(photos = {}) {
         { kind: 'text', title: 'House rules', text: '## Quiet hours\n\nFrom ten in the evening to seven in the morning. The walls are thick, but the yard echoes.\n\n## Kitchen\n\n- Tea and coffee are free at any time\n- Please wash what you use\n- The large knife is **very** sharp\n\n1. Close the gate\n2. Lock the bicycle\n\n> The cat has eaten already, whatever it says.' },
         { kind: 'code', title: 'Wireless network', items: [{ title: 'Name and password', text: 'Works in every room:', code: 'network: harbour-house\npassword: ask-at-the-desk' }] },
         { kind: 'links', title: 'Around here', items: [{ title: 'Ferry times', to: 'https://example.org/ferry', text: 'Every hour until ten' }, { title: 'WhatsApp', to: 'whatsapp' }, { title: 'Prices', to: 'offers' }] },
-        { kind: 'custom', html: '<div class="in"><div class="hd"><h2 class="h2" style="--w:8;--k:1">Own part</h2></div><p>HTML written for this site only.</p></div>' },
+        { kind: 'custom', file: 'own.html' },
         { kind: 'contact', nav: 'Contact', title: 'Ask for your dates', text: 'Write what you need; the form opens WhatsApp with everything filled in.', form: { fields: ['name', { name: 'from', type: 'date', label: 'From' }, { name: 'to', type: 'date', label: 'To' }, 'people', { name: 'room', label: 'Room', options: ['Quay room', 'Garden room', 'Tower room'] }, 'message'] } },
       ] },
       { slug: 'contact', title: 'Contact', description: 'Phone, WhatsApp, email and the way to the house, with opening hours of the front desk.', sections: [{ kind: 'contact', title: 'Write or call', form: { via: 'email', fields: ['name', 'email', 'message'] } }] },
@@ -60,6 +60,7 @@ export function everything(photos = {}) {
 export function writeEverything(dir, { look = 'ledger', languages = ['ar'], photos = null, accent = null } = {}) {
   fs.mkdirSync(path.join(dir, 'photos'), { recursive: true }); const names = {};
   if (photos) for (const [k, f] of Object.entries(photos)) { names[k] = path.basename(f); fs.copyFileSync(f, path.join(dir, 'photos', names[k])); } else for (const [k, a] of Object.entries(PICTURES)) fs.writeFileSync(path.join(dir, 'photos', k), picture(...a));
+  fs.mkdirSync(path.join(dir, 'custom'), { recursive: true }); fs.writeFileSync(path.join(dir, 'custom', 'own.html'), `<div class="in"><div class="hd"><h2 class="h2" style="--w:8;--k:1">Own part</h2></div><p>HTML written for this site only.</p><img alt="The house seen from the quay" src="photos/${names['wide.png'] || 'wide.png'}" sizes="(min-width: 900px) 50vw, 100vw" width="10" loading="lazy"></div>\n`);
   const site = everything(names); site.look = { style: look, ...(accent ? { accent } : {}) }; site.languages = languages; if (!languages.length) delete site.languages; fs.writeFileSync(path.join(dir, 'site.json'), JSON.stringify(site, null, 2)); return dir;
 }
 

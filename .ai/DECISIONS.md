@@ -1,7 +1,7 @@
 # Decisions — claude-website-studio
 Active: D-001 separate repo, no shared code · D-002 plain HTML from site.json · D-004 the computer's own browser, no packages ·
 D-005 looks are compositions · D-006 truth and privacy rules · D-007 publish only the finished site · D-008 samples and showcase
-are built by GitHub Actions · D-009 stand-in fonts and measured photo shade
+are built by GitHub Actions · D-009 stand-in fonts and measured photo shade · D-010 the showcase is a street made with the skill
 
 ## D-001 A repo of its own, no shared runtime with video-studio — active
 2026-12-23 · claude-desktop/opus-5.6 · task: T-001
@@ -52,3 +52,10 @@ Decision: sources live in `examples/<id>/` and `showcase/`; `tools/showcase.mjs`
 Decision: every look has a stand-in font with the width of the real one (`tools/stand-ins.mjs` measures it), and the shade behind
 words on a photo follows the photo's measured brightness; the dark look puts bright photos beside the words. Why: both were
 real findings of `tests/real/all-looks.mjs`.
+
+## D-010 The showcase is a street, made with the skill itself — active
+2026-12-24 · claude-desktop/opus-5.6 · task: T-001 · depends on: D-008
+Decision: `showcase/` is a normal project whose own parts are `custom/*.html`: a drawn street where every building opens a sample,
+one bakery in nine looks, three films from video-studio (4:5, music CC BY 4.0, credited). It is built twice: its picture for
+shared links (`share` in site.json) is a photo of its own street. Why: shows results instead of claims, and tests the
+"own parts" of the engine. Rejected: a feature page with icon cards; screenshots committed to the repo.

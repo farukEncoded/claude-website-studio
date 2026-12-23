@@ -188,4 +188,5 @@ captions and clips, made by chatting.
 line is added to the site where the licence asks for it. Some ideas for spotting worn-out design follow the
 [Unslop](https://github.com/heydamir/unslop) checklist by Damir Sokolovsky (@heydamir), CC BY 4.0, adapted in our own words
 and with our own tests. The businesses in the samples are made up; their photos are credited in
-[examples](examples/README.md).
+[examples](examples/README.md). Music in the three sample films, shortened: “Morning”, “Motivator” and “Move Forward” by Kevin
+MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

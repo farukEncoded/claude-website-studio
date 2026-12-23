@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "Website Studio",
+  "lang": "en",
+  "url": "https://farukencoded.github.io/claude-website-studio/",
+  "business": "WebSite",
+  "share": "photos/share.png",
+  "look": { "style": "ledger", "accent": "#D4351F", "ink": "#13262F", "dark": "#0F3B4C", "tint": "#CFE6EE", "fonts": { "heading": "Besley" } },
+  "nav": { "button": { "text": "Get it", "to": "#get" } },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Website Studio: tell Claude what you do, get a website",
+      "description": "Two free skills for Claude: Website Studio makes finished websites, Video Studio makes ads and films. Ten live samples, nine looks, one line to start.",
+      "sections": [
+        { "kind": "custom", "id": "street", "tone": "tint", "file": "street.html" },
+        {
+          "kind": "steps",
+          "id": "how",
+          "tone": "dark",
+          "title": "How it goes",
+          "items": [
+            { "title": "Say what you do", "text": "One sentence is enough. Photos, a price list or your old website help." },
+            { "title": "Answer a few questions", "text": "Each has a recommended answer. What you said already is not asked again." },
+            { "title": "Pick a look", "text": "Your own page in three designs, side by side." },
+            { "title": "Look at it", "text": "On phone and computer, with a short list of facts to confirm. Nothing is invented." },
+            { "title": "Put it online", "text": "Free on GitHub Pages, on your own domain, or as a ZIP. Or keep it to yourself." }
+          ]
+        },
+        { "kind": "custom", "id": "samples", "nav": "Samples", "file": "samples.html" },
+        { "kind": "custom", "id": "looks", "nav": "Looks", "tone": "tint", "file": "looks.html" },
+        { "kind": "custom", "id": "say", "file": "say.html" },
+        { "kind": "custom", "id": "videos", "nav": "Videos", "tone": "dark", "file": "films.html" },
+        {
+          "kind": "code",
+          "id": "get",
+          "title": "Get Website Studio",
+          "text": "The first way suits most people: Claude does the work and explains it.",
+          "items": [
+            {
+              "title": "Ask Claude (in Claude Code)",
+              "code": "Install the website-studio skill from https://github.com/farukEncoded/claude-website-studio and start it."
+            },
+            { "title": "As a plugin", "code": "claude plugin install website-studio --marketplace farukEncoded/claude-website-studio" },
+            {
+              "title": "Windows, in PowerShell",
+              "code": "irm https://raw.githubusercontent.com/farukEncoded/claude-website-studio/main/install.ps1 | iex"
+            },
+            {
+              "title": "Mac and Linux, in a terminal",
+              "code": "curl -fsSL https://raw.githubusercontent.com/farukEncoded/claude-website-studio/main/install.sh | bash"
+            }
+          ],
+          "button": { "text": "Read more on GitHub", "to": "https://github.com/farukEncoded/claude-website-studio" },
+          "button2": { "text": "Download the ZIP", "to": "https://github.com/farukEncoded/claude-website-studio/releases/latest/download/website-studio.zip" }
+        },
+        {
+          "kind": "faq",
+          "id": "questions",
+          "nav": "Questions",
+          "title": "Before you start",
+          "items": [
+            {
+              "q": "What does it cost?",
+              "a": "The skills are free, for business too (MIT licence). You need Claude Code; [claude.com/pricing](https://claude.com/pricing) shows which plans include it."
+            },
+            { "q": "Do I need to know how to code?", "a": "No. You talk to Claude in your own words and look at pictures. It runs the tools for you." },
+            {
+              "q": "What gets installed?",
+              "a": "Usually only the skill, a folder with texts and scripts. If something is missing on your computer, Claude shows you the list and asks first."
+            },
+            {
+              "q": "Where are my files?",
+              "a": "On your own computer. The finished website is a normal folder that belongs to you. What is fetched from the internet while building, such as fonts and free photos, is [listed on GitHub](https://github.com/farukEncoded/claude-website-studio#what-gets-installed)."
+            },
+            { "q": "Can I change things later?", "a": "Yes, in a sentence: \"The baguette is 3.40 now.\" And there is an undo." },
+            {
+              "q": "Can it make an online shop?",
+              "a": "No. There is no cart, no login and no booking system; it links to the one you use. GitHub Pages does not allow shops either."
+            },
+            { "q": "How do I get new versions?", "a": "It tells you when there is one and what is new. Or say \"Update website studio\"." },
+            {
+              "q": "Are these real businesses?",
+              "a": "No. Little Harbour does not exist, and neither do the people, prices and phone numbers. The photos are free ones; [their sources](https://github.com/farukEncoded/claude-website-studio/blob/main/examples/README.md) are listed."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": {
+    "text": "A page made with Website Studio, for Website Studio.",
+    "links": [
+      { "text": "Website Studio on GitHub", "to": "https://github.com/farukEncoded/claude-website-studio" },
+      { "text": "Video Studio on GitHub", "to": "https://github.com/farukEncoded/claude-video-studio" },
+      { "text": "Report a problem", "to": "https://github.com/farukEncoded/claude-website-studio/issues" }
+    ],
+    "small": "Free and open source (MIT). Independent project, not made or endorsed by Anthropic"
+  }
+}

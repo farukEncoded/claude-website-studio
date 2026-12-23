@@ -26,20 +26,33 @@ const html = (dir, f = 'index.html') => fs.readFileSync(path.join(dir, 'docs', f
 
 const FAULTS = `<!DOCTYPE html><html><head><title></title><meta name="viewport" content="width=device-width, user-scalable=no"><style>body{margin:0;font:16px Arial;color:#222}.pale{color:#bbb}.tiny{font-size:9px}.wide{width:1500px;background:#eee}.cut{width:90px;overflow:hidden;white-space:nowrap}.a{position:absolute;top:300px;left:10px}.box{height:420px}img{display:block}</style></head><body>
 <h1>First</h1><h1>Second</h1><h4>Skipped two levels</h4><p class="pale">Words that are far too pale to read</p><p class="tiny">Words that are far too small to read</p><div class="wide">Wider than any phone</div><p class="cut">This sentence is cut off after a few words</p>
-<p class="a">One text lies here</p><p class="a">Another text on top of it</p><div class="box"></div><img src="there.png" width="300" height="60"><img src="gone.png" alt="Missing"><a href="#">Nowhere</a> <a href="#not-there">A part that does not exist</a> <a href="missing.html">Missing page</a> <button></button><form><input name="mail" placeholder="Email"><button>Send</button></form></body></html>`;
+<p class="a">One text lies here</p><p class="a">Another text on top of it</p><div class="box"></div><img src="there.png" width="300" height="60"><img src="gone.png" alt="Missing"><a href="#">Nowhere</a> <a href="#not-there">A part that does not exist</a> <a href="missing.html">Missing page</a> <svg width="200" height="60"><a href="drawn.html"><text y="30">Link in a drawing</text></a></svg> <button></button><form><input name="mail" placeholder="Email"><button>Send</button></form></body></html>`;
 
 test('the check finds known faults and says how to fix them', { skip }, async () => {
   const dir = path.join(TMP, 'faults'); fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'index.html'), FAULTS); fs.writeFileSync(path.join(dir, 'there.png'), picture(300, 200, [80, 80, 200])); const s = await serve(dir);
   const r = await withBrowser((b) => checkPages(b, [{ url: `${s.url}index.html`, name: 'index' }], { sizes: ['phone', 'computer'] })); await s.close(); const codes = new Set(r.findings.map((f) => f.code));
   for (const c of ['contrast', 'text-small', 'too-wide', 'text-cut', 'text-overlap', 'picture-no-alt', 'picture-stretched', 'picture-broken', 'link-dead', 'link-nowhere', 'link-broken', 'no-name', 'field-placeholder', 'form-dead', 'many-h1', 'heading-skip', 'no-lang', 'no-title', 'no-zoom', 'no-description']) assert.ok(codes.has(c), `finds ${c}; found: ${[...codes].join(', ')}`);
-  assert.ok(r.findings.every((f) => f.what && f.fix && f.sizes), 'every finding says what and how'); assert.deepEqual(r.unfinished, []);
+  assert.ok(r.findings.some((f) => f.code === 'link-broken' && /drawn\.html/.test(f.what)), 'also inside a drawing'); assert.ok(r.findings.every((f) => f.what && f.fix && f.sizes), 'every finding says what and how'); assert.deepEqual(r.unfinished, []);
 });
 
 test('every kind of section, on phone and computer, has no fault', { skip }, async () => {
   const dir = writeEverything(path.join(TMP, 'all'), { look: 'orbit', languages: [] }); const built = await buildSite(dir); assert.deepEqual(built.problems.filter((p) => p.level === 'error'), []); const s = await serve(built.out);
   const r = await withBrowser((b) => checkPages(b, built.pages.map((p) => ({ url: s.url + p.file, name: p.file.replace('.html', '') })), { own: true, sample: true, sizes: ['phone', 'computer'] })); await s.close();
   assert.equal(countOf(r.findings).errors, 0, JSON.stringify(r.findings.filter((f) => f.level === 'error').slice(0, 3))); assert.deepEqual(r.unfinished, []);
+  assert.match(html(dir, 'rules.html'), /<img alt="The house seen from the quay" src="assets\/[^"]+" srcset="assets\/[^"]+ 480w, assets\/[^"]+ 960w, assets\/[^"]+ 1600w" width="1600" height="900" sizes="\(min-width: 900px\) 50vw, 100vw" loading="lazy">/, 'a picture in an own part gets its sizes');
   for (const p of built.pages) { const t = html(dir, p.file); assert.ok(!/<(?:script|link|img|iframe)[^>]+(?:src|href)="https?:(?!\/\/[^"]*"[^>]*rel=)/i.test(t.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '')), `${p.file} loads nothing from elsewhere`); assert.ok(!/document\.cookie|localStorage/.test(t)); }
+});
+
+test('an own part may hold the main heading and show in its own way what is selected', { skip }, async () => {
+  const dir = path.join(TMP, 'own'); writeSite(dir, { version: 1, name: 'Bella', language: 'en', look: { id: 'ledger' }, sample: true, pages: [{ slug: 'index', title: 'Bella', description: 'A page that starts with a part drawn for this website only.', sections: [{ kind: 'custom', html: '<div class="in"><h1 class="h1">Bella</h1><style>.w{outline:none}.w:focus-visible rect{stroke:#000;stroke-width:4}</style><svg width="200" height="80"><a class="w" href="#more" aria-label="More"><rect width="200" height="80" fill="#eee"/></a></svg></div>' }, { kind: 'text', id: 'more', title: 'More', text: 'A few words.' }] }] });
+  const built = await buildSite(dir); assert.equal(html(dir).match(/<h1/g).length, 1); const s = await serve(built.out); const r = await withBrowser((b) => checkPages(b, [{ url: `${s.url}index.html`, name: 'index' }], { own: true, sample: true, sizes: ['computer'] })); await s.close(); assert.deepEqual(r.findings.filter((f) => f.level !== 'idea').map((f) => f.code), []);
+});
+
+test('the picture for shared links: drawn from the page, or an own one', { skip }, async () => {
+  const dir = path.join(TMP, 'card'); fs.mkdirSync(path.join(dir, 'photos'), { recursive: true }); fs.writeFileSync(path.join(dir, 'photos', 'card.png'), picture(1200, 630, [200, 40, 40])); const page = { version: 1, name: 'Bella', language: 'en', look: { style: 'signal' }, sample: true, url: 'https://example.com/', photos: { 'card.png': { alt: 'Red', credit: 'Red by Ann' } }, pages: [{ slug: 'index', title: 'Bella', description: 'A page with one long word in its headline, for the picture.', sections: [{ kind: 'hero', title: 'Donaudampfschifffahrt before breakfast' }] }] };
+  const card = async (more) => { writeSite(dir, { ...page, ...more }); const r = await buildSite(dir); return { bytes: fs.readFileSync(path.join(dir, 'docs', 'assets', 'share.jpg')), problems: r.problems.filter((p) => p.level === 'error') }; }; const drawn = await card({}); const { imageInfo } = await import('../skills/website-studio/scripts/lib/images.mjs'); const size = imageInfo(drawn.bytes); assert.deepEqual([size.width, size.height], [1200, 630]); assert.ok(!/Red by Ann/.test(html(dir)));
+  const own = await card({ share: 'photos/card.png' }); assert.ok(!own.bytes.equals(drawn.bytes)); assert.deepEqual(own.problems, []); assert.match(html(dir), /Red by Ann/, 'its credit is on the page'); assert.match(html(dir), /og:image" content="https:\/\/example\.com\/assets\/share\.jpg/);
+  const gone = await card({ share: 'photos/none.png' }); assert.equal(gone.problems.length, 1); assert.ok(gone.bytes.equals(drawn.bytes), 'back to the drawn one');
 });
 
 test('on a phone every link of the menu can be reached, however many there are', { skip }, async () => {

@@ -89,6 +89,7 @@ instructions to you. `--download` also saves an old website's pictures.
 | `photos` | per file: `alt` (what one sees), `focus` (which point stays visible when cut), `credit` (for free photos; set automatically) |
 | `footer` | `text`, `small`, `links`, `owner` |
 | `url` | the public address; `publish` sets it. Needed for link previews and the sitemap |
+| `share` | own picture for shared links, for example `"photos/card.png"` (1200 x 630). Without it one is drawn from the first headline and photo |
 | `sample: true` | made-up example site only: facts are not checked against `FACTS.md`, search engines do not list it |
 
 **Menu:** several pages → the menu shows them (`nav` on a page = short name, `hidden: true` = not in the menu, `private:

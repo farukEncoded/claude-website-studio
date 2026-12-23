@@ -230,7 +230,7 @@ export const SECTIONS = {
   },
   code(c, s) {
     const items = list(s.items).length ? s.items : [{ title: s.name, code: s.code }];
-    return { html: wrap(c, s, `<div class="cds">${items.map((i) => `<div class="it">${has(i.text) ? `<p>${inline(c.t(i.text), c.link)}</p>` : ''}<div class="cd"><header><span>${h(c.t(i.title || ''))}</span><button class="cp" type="button" data-done="${h(c.ui('copied'))}">${icon('copy')}<span>${h(c.ui('copy'))}</span></button></header><pre tabindex="0"><code>${h(i.code).replace(/(^|\s)(--?\w[\w-]*)/g, '$1<span class="nb">$2</span>')}</code></pre></div></div>`).join('')}</div>`) };
+    return { html: wrap(c, s, `<div class="cds">${items.map((i) => `<div class="it">${has(i.text) ? `<p>${inline(c.t(i.text), c.link)}</p>` : ''}<div class="cd"><header><span>${h(c.t(i.title || ''))}</span><button class="cp" type="button" data-done="${h(c.ui('copied'))}">${icon('copy')}<span>${h(c.ui('copy'))}</span></button></header><pre tabindex="0"><code>${h(i.code).replace(/https?:\/\/\S+/g, (u) => u.replace(/([^/:])\/(?=\w)/g, '$1/<wbr>')).replace(/(^|\s)(--?\w[\w-]*)/g, '$1<span class="nb">$2</span>')}</code></pre></div></div>`).join('')}</div>`) };
   },
   table(c, s) { return { html: wrap(c, s, `<div class="scr" tabindex="0" role="region" aria-label="${h(plain(c.t(s.title || s.label || '')) || 'Table')}"><table class="tb">${list(s.columns).length ? `<thead><tr>${s.columns.map((x) => `<th scope="col">${inline(c.t(x))}</th>`).join('')}</tr></thead>` : ''}<tbody>${list(s.rows).map((r) => `<tr>${r.map((x, i) => (i ? `<td>${inline(c.t(String(x)), c.link)}</td>` : `<th scope="row">${inline(c.t(String(x)), c.link)}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>${has(s.note) ? `<p class="nt mt">${inline(c.t(s.note), c.link)}</p>` : ''}`) }; },
   text(c, s) { return { html: `<div class="in">${head(c, { label: s.label, title: s.title })}<div class="bd prose">${markdown(c.t(s.text), c.link)}</div>${actions(c, s)}</div>` }; },
@@ -289,7 +289,7 @@ export function renderPage(c) {
   page.sections.forEach((s, i) => {
     const make = SECTIONS[s.kind]; if (!make || s.$empty) return;                     // reported by the content check
     c.where = `${slugOf(page)} › ${s.kind}`; c.sub = c.h1 ? 3 : 2;
-    const r = make(c, s); if (!r.html) return;
+    const r = make(c, s); if (!r.html) return; if (s.kind === 'custom' && /<h1[\s>]/i.test(r.html)) c.h1 = true;      // an own part may hold the main heading
     const tone = r.tone || s.tone || look.tones?.[s.kind] || 'plain';
     let id = s.id || s.kind; let k = 2; while (used.has(id)) id = `${s.id || s.kind}-${k++}`; used.add(id);
     const cls = ['s', `s-${s.kind}`, `t-${tone}`, before === tone ? 'same' : '', i === 0 ? 'first' : '', r.cls || '', s.class || ''].join(' ').replace(/\s+/g, ' ').trim();

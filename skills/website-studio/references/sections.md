@@ -56,4 +56,6 @@ button. Nothing is stored on the website.
 
 `custom.css` in the project is added after everything else, so it wins. Colours only through the variables `--bg --fg --mu
 --ac --ln --bt --bt-fg`: then they fit every section background. `custom/<name>.html` is put into the page as it is: keep
-it accessible (labels, keyboard, contrast), no outside scripts.
+it accessible (labels, keyboard, contrast), no outside scripts. In it, `<img src="photos/shop.jpg" alt="…" sizes="50vw">` gets its
+size and the smaller versions for phones by itself, `files/menu.pdf` is copied along, and `custom/<name>.es.html` is the
+Spanish version.

@@ -117,7 +117,7 @@ export function audit(o) {
     const long = [...t.rects].sort((p, q) => (q.r - q.l) - (p.r - p.l)); const pick = [...new Set([t.rects[0], long[0]])].filter((q) => q.r > 0 && q.l < W); const pin = pinned(t.e); for (const q of pick) probe.push({ pin, x: q.l + scrollX, y: q.t + scrollY, w: q.r - q.l, h: q.b - q.t, c: [Number(m[1]), Number(m[2]), Number(m[3])], a, large: t.size >= 24 || (t.size >= 18.6 && Number(t.s.fontWeight) >= 700), selector: trail(t.e), section: t.e.closest('section[id], [id]')?.id || '', text: t.all.slice(0, 80), size: Math.round(t.size) });
   }
   const top = (m, n = 8) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map((x) => x[0]);
-  const links = [...new Set([...d.querySelectorAll('a[href]')].map((a) => a.href))];
+  const links = [...new Set([...d.querySelectorAll('a[href]')].map((a) => { if (typeof a.href === 'string') return a.href; try { return new URL(a.getAttribute('href'), d.baseURI).href; } catch { return ''; } }).filter(Boolean))];      // links inside a drawing (SVG) have no plain address
   return { found: out, probe, height: root.scrollHeight, measures: { fonts: top(families), sizes: [...sizes.keys()].sort((a, b) => a - b), corners: [...radii.keys()].sort((a, b) => a - b), shadows: shadows.size, colours: top(colours, 10) }, links, title: d.title };
 }
 
@@ -138,8 +138,8 @@ export async function jumping() { let sum = 0; const from = []; const o = new Pe
 /** Can someone who uses the keyboard see where they are? One of each kind of control is tried. */
 export function focusTest() {
   const kinds = new Map(); for (const e of document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary')) { if (!e.checkVisibility() || e.disabled || e.getBoundingClientRect().width < 2) continue; const k = `${e.tagName}.${e.className}`; if (!kinds.has(k)) kinds.set(k, e); if (kinds.size > 24) break; }
-  const state = (e) => { const s = getComputedStyle(e); return [s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0 ? '' : `${s.outlineStyle}${s.outlineWidth}${s.outlineColor}`, s.boxShadow, s.borderColor, s.borderWidth, s.backgroundColor, s.textDecorationLine, s.color, s.transform].join('|'); }; const bad = [];
-  for (const e of kinds.values()) { const a = state(e); e.focus({ focusVisible: true, preventScroll: true }); if (document.activeElement !== e) continue; const b = state(e); e.blur(); if (a === b) bad.push({ selector: `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : e.classList.length ? `.${[...e.classList].slice(0, 2).join('.')}` : ''}`, text: (e.innerText || e.value || e.name || '').trim().slice(0, 60), section: e.closest('section[id], [id]')?.id || '' }); }
+  const state = (e) => { const s = getComputedStyle(e); return [s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0 ? '' : `${s.outlineStyle}${s.outlineWidth}${s.outlineColor}`, s.boxShadow, s.borderColor, s.borderWidth, s.backgroundColor, s.textDecorationLine, s.color, s.transform, s.stroke, s.strokeWidth, s.fill].join('|'); }; const look = (e) => [e, ...[...e.querySelectorAll('*')].slice(0, 16)].map(state).join('~'); const bad = [];      // the sign may be on a part inside
+  for (const e of kinds.values()) { const a = look(e); e.focus({ focusVisible: true, preventScroll: true }); if (document.activeElement !== e) continue; const b = look(e); e.blur(); if (a === b) bad.push({ selector: `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : e.classList.length ? `.${[...e.classList].slice(0, 2).join('.')}` : ''}`, text: (e.innerText || e.value || e.name || '').trim().slice(0, 60), section: e.closest('section[id], [id]')?.id || '' }); }
   scrollTo(0, 0); return bad;
 }
 

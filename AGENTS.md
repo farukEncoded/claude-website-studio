@@ -25,7 +25,7 @@ https://farukencoded.github.io/claude-website-studio/.
 
 ## Commands
 - Tests: `node --test "tests/*.test.mjs"` · every look: `node tests/real/all-looks.mjs [look,look]` (about 45 s per look)
-- Public site: `node tools/showcase.mjs _site --check`
+- Public site: `node tools/showcase.mjs _site --check` (`--readme` also renews `docs/img/samples.jpg`)
 - Installer dry run: `powershell -File install.ps1 -PlanOnly -NoClaude -Target <dir>` · `bash install.sh --plan --no-claude --target <dir>`
 - Release: raise `version.json`, `plugin.json` and `CHANGELOG.md` together, then tag (see CONTRIBUTING.md)
 - All commands: `node skills/website-studio/scripts/site.mjs help`
