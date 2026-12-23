@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { SITE_JS, expandHome, isDir, printResult, readJson, runCapture, studioHome, versionAtLeast, writeJson } from './util.mjs';
+import { SITE_JS, canUseProxy, expandHome, isDir, printResult, proxyOf, readJson, runCapture, studioHome, versionAtLeast, writeJson } from './util.mjs';
 import { effectiveDefaults } from './config.mjs';
 import { findBrowser, withBrowser } from './browser.mjs';
 import { git, github } from './tools.mjs';
@@ -24,8 +24,8 @@ async function browserCheck() {
   const found = findBrowser(); const unlocks = 'Pictures of every page, the check on phone, tablet and computer, smaller photos';
   if (!found) return { id: 'browser', label: 'A browser for pictures and checks', level: 'wanted', status: 'missing', detail: 'No Chrome, Edge or Chromium found', unlocks, fix: `${run('setup --yes')} (free, about 100 MB, only for this skill), or install Google Chrome` };
   try {
-    const answer = await withBrowser(async (b) => { const p = await b.page({ width: 300, height: 200 }); try { return await p.evaluate(() => 6 * 7); } finally { await p.close(); } });
-    if (answer === 42) return { id: 'browser', label: 'A browser for pictures and checks', level: 'wanted', status: 'ok', detail: `${found.name} (${found.path})`, unlocks };
+    const used = await withBrowser(async (b) => { const p = await b.page({ width: 300, height: 200 }); try { return (await p.evaluate(() => 6 * 7)) === 42 && b; } finally { await p.close(); } });
+    if (used) return { id: 'browser', label: 'A browser for pictures and checks', level: 'wanted', status: 'ok', detail: `${used.name} (${used.path})`, unlocks };
     throw new Error('it did not answer');
   } catch (e) { return { id: 'browser', label: 'A browser for pictures and checks', level: 'wanted', status: 'missing', detail: `${found.name} does not start: ${String(e.message).slice(0, 160)}`, unlocks, fix: process.platform === 'linux' ? 'Its system libraries may be missing: sudo npx -y playwright install-deps chromium' : `${run('setup --yes')}, or choose another one: ${run('config set-tool browser <path>')}` }; }
 }
@@ -44,7 +44,7 @@ async function runDoctor() {
   const checks = [{ id: 'node', label: 'Node.js 22 or newer', level: 'core', status: versionAtLeast(process.versions.node, '22.0.0') ? 'ok' : 'missing', detail: `v${process.versions.node}`, unlocks: 'Everything', fix: 'https://nodejs.org (LTS)' }];
   const [browser, fonts, photos] = await Promise.all([browserCheck(), reach('https://fonts.googleapis.com/css2?family=Inter'), reach('https://commons.wikimedia.org/w/api.php?action=query&meta=siteinfo&format=json')]);
   checks.push(browser, folderCheck());
-  checks.push({ id: 'internet', label: 'Internet for fonts and free photos', level: 'optional', status: fonts && photos ? 'ok' : fonts || photos ? 'warn' : 'missing', detail: fonts && photos ? 'Fonts and photos can be fetched' : fonts ? 'Fonts yes, free photos not reachable' : photos ? 'Free photos yes, fonts not reachable' : 'Not reachable: sites use the fonts of the visitor until the next build with internet', unlocks: 'The fonts of each look, free photos, updates', fix: fonts && photos ? undefined : 'Check the connection, a proxy or the network rules of this place' });
+  checks.push({ id: 'internet', label: 'Internet for fonts and free photos', level: 'optional', status: fonts && photos ? 'ok' : fonts || photos ? 'warn' : 'missing', detail: fonts && photos ? 'Fonts and photos can be fetched' : fonts ? 'Fonts yes, free photos not reachable' : photos ? 'Free photos yes, fonts not reachable' : 'Not reachable: sites use the fonts of the visitor until the next build with internet', unlocks: 'The fonts of each look, free photos, updates', fix: fonts && photos ? undefined : proxyOf() && !canUseProxy() ? `This place uses a proxy, which Node.js ${process.versions.node} cannot use. Node.js 22.21 or newer can: https://nodejs.org` : 'Check the connection, a proxy or the network rules of this place' });
   const g = git(); const gh = github();
   checks.push({ id: 'git', label: 'git', level: 'optional', status: g ? 'ok' : 'missing', detail: g ? (runCapture(g, ['--version'], { timeout: 8000 }).stdout || '').trim() : 'Not installed', unlocks: 'Publishing on GitHub Pages', fix: g ? undefined : get('git') });
   checks.push({ id: 'github', label: 'GitHub login (gh)', level: 'optional', status: gh?.user ? 'ok' : gh ? 'warn' : 'missing', detail: gh?.user ? `Logged in as ${gh.user}` : gh ? 'Installed, but nobody is logged in' : 'Not installed', unlocks: 'Publishing on GitHub Pages for free', fix: gh?.user ? undefined : gh ? 'gh auth login (the person does this in a terminal and confirms in the browser)' : get('gh') });

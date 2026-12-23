@@ -1,0 +1,10 @@
+{
+  "name": "website-studio",
+  "version": "0.1.0",
+  "description": "Make websites by chatting: new sites, better versions of old ones, design polish for existing apps, small changes and publishing. Guides you with a few clear choices, shows real pictures of phone and computer, never invents facts, and delivers fast sites in 31 languages without cookies or trackers. Runs on your computer.",
+  "author": { "name": "farukEncoded", "url": "https://github.com/farukEncoded" },
+  "homepage": "https://farukencoded.github.io/claude-website-studio/",
+  "repository": "https://github.com/farukEncoded/claude-website-studio",
+  "license": "MIT",
+  "keywords": ["website", "landing-page", "portfolio", "restaurant", "small-business", "ui", "design", "accessibility", "github-pages", "multilingual", "rtl"]
+}

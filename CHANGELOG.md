@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0 — 2026-12-23
+
+First release.
+
+- Make a website by chatting: a few choices, your material, three looks to choose from on one picture, a finished site.
+- Nine looks, each with its own layout, type and shapes; every colour you choose is adjusted until text stays readable.
+- Improve an old website: it reads the pages, keeps the facts, names what the new version still lacks, and keeps old addresses working.
+- Checks every page on phone, tablet and computer by measuring it, with a fix for each finding. Works on any site or app, also on this computer.
+- Small changes in seconds, with undo and a picture of what changed.
+- 31 languages, right to left included, with a language switch and fonts that know the script.
+- Free photos with their credit line; photos of your own lose hidden data such as the place where they were taken.
+- Publishes on GitHub Pages after your yes, with your own domain if you have one; or packs a ZIP for any web host.
+- Never invents prices, reviews or numbers: what nobody confirmed is listed before publishing.
+- Tells you when a new version is out; "update", "later", "skip", "download it fresh" and "go back" all work.

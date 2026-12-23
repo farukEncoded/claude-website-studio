@@ -24,6 +24,8 @@ export function claimNumbers(text) {
   const out = []; const re = /(?:[$€£₹৳¥]\s?\d[\d.,]*(?:\s?(?:k|m|bn|lakh|crore|million|billion))?)|(?:\d[\d.,]*\s?(?:%|percent\b|x\b|★|stars?\b|\+|k\b|m\b|lakh\b|crore\b|million\b|billion\b|years?\b|days?\b|hours?\b|minutes?\b|min\b|customers?\b|clients?\b|users?\b|reviews?\b|people\b|families\b|patients?\b|projects?\b|km\b|miles\b))|(?:\d+(?:\.\d+)?\s?\/\s?(?:5|10)\b)|(?:\b\d{1,3}(?:[.,]\d{3})+\b)|(?:\b\d{3,}[\d.,]*\b)/giu;
   for (const m of String(text).matchAll(re)) out.push(m[0].trim().replace(/[.,]$/, '')); return [...new Set(out)];
 }
+/** The same text without phone numbers: those are contact data, not claims. "10 000 000" stays. */
+const withoutPhones = (t) => t.replace(/\+?\(?\d[\d ()./-]{6,}\d/g, (m) => (!/^\d{1,3}([ .]\d{3})+$/.test(m) && (/^[+(0]/.test(m) || digits(m).length >= 9) ? ' ' : m));
 const number = (s) => (String(s).match(/\d[\d.,]*/)?.[0] || '').replace(/,(?=\d{3}\b)/g, '').replace(',', '.').replace(/\.$/, '').replace(/\.0+$/, '');
 export function hasSource(claim, source) { const d = number(claim); if (!d) return true; const t = source.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d),(\d{1,2})\b/g, '$1.$2'); return new RegExp(`(^|[^\\d.])${d.replace('.', '\\.')}(\\.0+)?(?![\\d]|\\.\\d)`).test(t); }
 
@@ -43,7 +45,7 @@ export function checkWords(site, source = '') {
   for (const [text, where] of texts) {
     const t = plain(text); const low = t.toLowerCase(); if (FAKE.some((r) => r.test(text))) { add('error', where, t, 'This is placeholder text.', 'Write the real words, or leave the field out.'); continue; }
     if (!site.sample && MADE_UP.some((r) => r.test(t))) add('warning', where, t, 'This looks like an example, not real data.', 'Put in the real data, or take it out.');
-    for (const n of claimNumbers(t)) if (!site.sample && !/^(19|20)\d\d$/.test(n) && !hasSource(n, source)) add('warning', where, t, `Nobody has confirmed "${n}" yet.`, 'Ask the person. If it is true, note it in FACTS.md; if not, take it out.');
+    for (const n of claimNumbers(withoutPhones(t))) if (!site.sample && !/^(19|20)\d\d$/.test(n) && !hasSource(n, source)) add('warning', where, t, `Nobody has confirmed "${n}" yet.`, 'Ask the person. If it is true, note it in FACTS.md; if not, take it out.');
     if (en) {
       const worn = WORN.find((w) => low.includes(w)); if (worn) add('idea', where, t, `"${worn}" could stand on any website.`, 'Say the concrete thing: what they get, where, when, for how much.');
       const abs = ABSOLUTE.find((w) => (/^\w/.test(w) ? new RegExp(`(^|[^\\w])${w.replace(/[.#]/g, '\\$&')}(?![\\w])`).test(low) : low.includes(w))); if (abs && !site.sample && !source.toLowerCase().includes(abs)) add('warning', where, t, `"${abs}" is a promise someone may have to prove.`, 'Keep it only if the person confirms it (note it in FACTS.md).');

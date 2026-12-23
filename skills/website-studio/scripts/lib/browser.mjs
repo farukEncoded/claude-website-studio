@@ -28,7 +28,8 @@ function newestIn(dir, pattern) {
 }
 
 /** Browsers in order of preference: named by the person, installed ones, then copies other tools keep. */
-export function findBrowser() {
+export const findBrowser = () => findBrowsers()[0] || null;
+export function findBrowsers() {
   const cfg = readConfig().tools || {};
   const home = os.homedir();
   const named = [process.env.WEBSITE_STUDIO_BROWSER, cfg.browser, process.env.CHROME_PATH].filter(Boolean);
@@ -37,12 +38,12 @@ export function findBrowser() {
     : IS_MAC
       ? ['/Applications', path.join(home, 'Applications')].flatMap((d) => ['Google Chrome', 'Microsoft Edge', 'Brave Browser', 'Chromium'].map((n) => path.join(d, `${n}.app`, 'Contents/MacOS', n)))
       : ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'microsoft-edge', 'brave-browser'].map((n) => which(n)).filter(Boolean);
-  for (const p of [...named, ...installed.sort((a, b) => rank(a) - rank(b))]) if (isFile(p)) return { path: p, name: label(p), source: named.includes(p) ? 'chosen' : 'installed' };
+  const all = []; for (const p of [...named, ...installed.sort((a, b) => rank(a) - rank(b))]) if (isFile(p) && !all.some((x) => x.path === p)) all.push({ path: p, name: label(p), source: named.includes(p) ? 'chosen' : 'installed' });
   const shell = IS_WIN ? /^(chrome-headless-shell|headless_shell|chrome)\.exe$/ : /^(chrome-headless-shell|headless_shell|chrome|Chromium)$/;
   for (const d of [path.join(studioHome(), 'browser'), path.join(home, '.cache/hyperframes/chrome'), IS_WIN ? path.join(process.env.LOCALAPPDATA || '', 'ms-playwright') : IS_MAC ? path.join(home, 'Library/Caches/ms-playwright') : path.join(home, '.cache/ms-playwright'), path.join(home, '.cache/puppeteer')]) {
-    const p = newestIn(d, shell); if (p) return { path: p, name: label(p), source: 'found' };
+    const p = newestIn(d, shell); if (p) all.push({ path: p, name: label(p), source: 'found' });
   }
-  return null;
+  return all;
 }
 const rank = (p) => (/chrome/i.test(p) && !/chromium/i.test(p) ? 0 : /edge/i.test(p) ? 1 : 2);
 const label = (p) => (/edge/i.test(p) ? 'Microsoft Edge' : /brave/i.test(p) ? 'Brave' : /chromium/i.test(p) ? 'Chromium' : /headless/i.test(p) ? 'Chrome (headless)' : 'Google Chrome');
@@ -146,7 +147,7 @@ async function start(bin, extra) {
   let gone = false; child.on('exit', () => { gone = true; running.delete(child); }); child.on('error', (e) => { gone = true; log += e.message; });
   const file = path.join(profile, 'DevToolsActivePort');
   const end = Date.now() + 20000;
-  while (Date.now() < end && !gone) {
+  while (Date.now() < end && !gone && !/remote debugging (requires|is disallowed)/i.test(log)) {      // some companies forbid it: then another browser may do
     if (isFile(file)) { const [port, route] = fs.readFileSync(file, 'utf8').trim().split('\n'); if (port && route) return { child, profile, url: `ws://127.0.0.1:${port}${route}` }; }
     await wait(40);
   }
@@ -159,14 +160,15 @@ function dropProfile(dir) { for (let i = 0; i < 3; i++) { try { fs.rmSync(dir, {
 
 /** Start a browser in the background. Always call `close()`; `withBrowser` does it for you. */
 export async function launch() {
-  const b = findBrowser();
-  if (!b) throw new UserError('No Chrome, Edge or Chromium was found on this computer.', 'Run: site.mjs setup --yes   (downloads a small one, about 100 MB, just for this)');
-  let s;
-  try { s = await start(b.path, []); } catch (first) {
+  const all = findBrowsers();
+  if (!all.length) throw new UserError('No Chrome, Edge or Chromium was found on this computer.', 'Run: site.mjs setup --yes   (downloads a small one, about 100 MB, just for this)');
+  let s = null; let b = null; const why = [];
+  for (b of all.slice(0, 3)) {
     // Containers and some Linux systems do not allow the browser's own sandbox. The pages opened here are the person's own.
-    if (process.platform !== 'linux') throw new UserError(`${b.name} did not start (${first.message.slice(0, 200)}).`, 'Close it and try again, or choose another browser: site.mjs config set-tool browser <path>');
-    try { s = await start(b.path, ['--no-sandbox', '--disable-dev-shm-usage']); } catch (e) { throw new UserError(`${b.name} did not start (${e.message.slice(0, 200)}).`, 'site.mjs setup --yes downloads another one'); }
+    for (const extra of process.platform === 'linux' ? [[], ['--no-sandbox', '--disable-dev-shm-usage']] : [[]]) { try { s = await start(b.path, extra); break; } catch (e) { why.push(`${b.name}: ${e.message.slice(0, 160)}`); } }
+    if (s) break;
   }
+  if (!s) throw new UserError(`No browser could be started (${[...new Set(why)].join('; ')}).`, 'site.mjs setup --yes downloads a small one just for this, or choose another one: site.mjs config set-tool browser <path>');
   const ws = new WebSocket(s.url);
   await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, { once: true }); ws.addEventListener('error', () => reject(new Error('no connection to the browser')), { once: true }); });
   const conn = new Connection(ws);

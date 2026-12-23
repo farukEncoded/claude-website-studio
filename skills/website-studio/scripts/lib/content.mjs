@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { UserError, isDir, isFile, isPlainObject, loadPreset, nearest, writeText } from './util.mjs';
-import { SECTIONS, digits, pageFile } from './render.mjs';
+import { SECTIONS, digits, hoursFrom, pageFile } from './render.mjs';
 
 export const siteFile = (dir) => path.join(dir, 'site.json');
 
@@ -42,6 +42,12 @@ export const FIELDS = {
   visit: ['photo'], contact: ['form', 'hours'], cta: [], stats: ['items'], people: ['items'], cards: ['items'], video: ['items', 'file', 'url', 'to', 'poster', 'shape', 'captions'], logos: ['items'], schedule: ['days', 'items'],
   code: ['items', 'code', 'name'], table: ['columns', 'rows'], text: [], links: ['items'], custom: ['file', 'html', 'bare'],
 };
+/** What an entry of a section understands, and a group of entries. */
+export const ENTRY = {
+  features: ['title', 'text', 'photo', 'to', 'more'], cards: ['title', 'text', 'photo', 'price', 'meta', 'to'], menu: ['name', 'title', 'text', 'price', 'tags'], plans: ['title', 'price', 'per', 'text', 'points', 'featured', 'tag', 'button'], gallery: ['photo', 'text'], people: ['name', 'title', 'role', 'text', 'photo'],
+  quote: ['text', 'by', 'role', 'source', 'photo'], stats: ['value', 'text', 'source', 'sourceName'], steps: ['title', 'text'], schedule: ['time', 'title', 'who', 'place', 'text'], faq: ['q', 'a', 'title', 'text'], links: ['title', 'text', 'to'], logos: ['name', 'logo', 'to'], video: ['title', 'file', 'url', 'to', 'poster', 'shape', 'captions'], code: ['title', 'text', 'code'],
+};
+export const GROUP = { menu: ['title', 'text', 'photo', 'items'], schedule: ['title', 'items'] };
 const NEEDS = { features: 'items', steps: 'items', plans: 'items', gallery: 'photos', faq: 'items', stats: 'items', people: 'items', cards: 'items', logos: 'items', links: 'items', table: 'rows' };
 
 /** Does a section say or show anything yet? */
@@ -51,7 +57,8 @@ const written = (v, key = '') => (v == null || typeof v === 'boolean' ? false : 
 export function prepare(site, dir) {
   const problems = []; const say = (level, where, what, fix) => problems.push({ level, where, what, fix });
   if (!isPlainObject(site)) throw new UserError('site.json must be an object: { "name": …, "pages": [ … ] }.');
-  const s = { ...site, contact: site.contact || {}, look: site.look || {}, photos: site.photos || {} };
+  const s = { ...site, contact: { ...(site.contact || {}) }, look: site.look || {}, photos: { ...(site.photos || {}) } };
+  if (s.contact.hours && !(Array.isArray(s.contact.hours) && s.contact.hours.every(isPlainObject))) { const rows = typeof s.contact.hours === 'string' ? hoursFrom(s.contact.hours) : null; if (rows) s.contact.hours = rows; else { say('error', 'contact.hours', 'These opening hours cannot be read.', 'Write them like "mon-fri 7:00-18:00, sat 8:00-13:00, sun closed", or as a list: [{ "days": "mon-fri", "open": "7:00", "close": "18:00" }]'); delete s.contact.hours; } }
   if (!s.name) { say('error', 'site', 'The site has no name.', 'Set "name".'); s.name = 'My site'; }
   s.lang = String(s.lang || 'en'); let locale; try { locale = new Intl.Locale(s.lang); } catch { throw new UserError(`"${s.lang}" is not a language code.`, 'Use for example "en", "es" or "pt-BR".'); }
   s.locale = locale;
@@ -69,11 +76,16 @@ export function prepare(site, dir) {
     for (const [i, x] of p.sections.entries()) {
       const where = `${at} › ${x.kind || i + 1}`;
       if (!SECTIONS[x.kind]) { const near = nearest(x.kind || '', Object.keys(SECTIONS)); say('error', where, `There is no section called "${x.kind}".`, `${near.length ? `Did you mean ${near[0]}? ` : ''}All: ${Object.keys(SECTIONS).join(', ')}`); continue; }
-      const known = [...COMMON, ...FIELDS[x.kind]]; const odd = Object.keys(x).filter((k) => !known.includes(k) && !k.startsWith('$'));
+      // A description written next to its photo counts as well.
+      const described = (o) => { if (typeof o?.photo !== 'string' || typeof o.alt !== 'string') return; const f = o.photo.replace(/^photos\//, ''); const m = s.photos[f]; if (typeof m !== 'string' && m?.alt === undefined) s.photos[f] = { ...(m || {}), alt: o.alt }; };
+      const known = [...COMMON, ...FIELDS[x.kind], ...(x.photo ? ['alt'] : [])]; described(x); const odd = Object.keys(x).filter((k) => !known.includes(k) && !k.startsWith('$'));
       if (odd.length) say('warning', where, `"${odd.join('", "')}" is not used by this section.`, `It understands: ${FIELDS[x.kind].concat(['label', 'title', 'text', 'button']).join(', ')}`);
       if (x.$write && !['visit', 'custom'].includes(x.kind) && !written(x)) { say('error', where, 'This section is not written yet.', `${x.$write} Or remove the section.`); x.$empty = true; continue; }
       const need = NEEDS[x.kind]; if (need && !(Array.isArray(x[need]) && x[need].length)) say('error', where, `This section has no ${need} yet, so it would be empty.`, `Fill "${need}" or remove the section.`);
       const blank = (x.items || []).filter((i) => !written(i)).length; if (blank && x.items.length) say('error', where, `${blank} of ${x.items.length} entries of this section ${blank > 1 ? 'are' : 'is'} still empty.`, 'Write them, or take them out.');
+      const strange = new Set(); const understands = (list, fields) => { if (Array.isArray(list) && fields) for (const e of list.filter(isPlainObject)) { described(e); for (const k of Object.keys(e)) if (!fields.includes(k) && !k.startsWith('$') && !(k === 'alt' && e.photo)) strange.add(k); } };
+      const groups = [].concat((GROUP[x.kind] && (x.groups || x.days)) || []).filter(isPlainObject); understands(groups, GROUP[x.kind]); for (const g of [x, ...groups]) understands(g.items, ENTRY[x.kind]); understands(x.photos, ENTRY[x.kind]);
+      if (strange.size) say('warning', where, `"${[...strange].join('", "')}" is not used by the entries of this section, so it does not reach the page.`, `An entry understands: ${ENTRY[x.kind].join(', ')}${groups.length ? `. A group: ${GROUP[x.kind].join(', ')}` : ''}`);
       if (x.tone && !['plain', 'tint', 'accent', 'dark'].includes(x.tone)) say('error', where, `"${x.tone}" is not a background.`, 'Use plain, tint, accent or dark.');
       if (x.kind === 'hero' && x.layout && !['split', 'cover', 'banner', 'type'].includes(x.layout)) say('error', where, `"${x.layout}" is not a layout for the first screen.`, 'Use split, cover, banner or type.');
       if (['cover', 'split', 'banner'].includes(x.layout) && x.kind === 'hero' && !x.photo) say('warning', where, `The layout "${x.layout}" needs a photo.`, 'Add "photo" or use layout "type".');

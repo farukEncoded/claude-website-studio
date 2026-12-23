@@ -21,6 +21,18 @@ export function parseDays(text) {
   }
   return out.length ? out : null;
 }
+/** "mon-fri 7:00-18:00, sat 8-13, sun closed" as rows of opening hours; null when a part cannot be read. */
+export function hoursFrom(text) {
+  const clock = (s, other = '') => { const m = s.trim().match(/^(\d{1,2})(?:[:.h](\d{2}))?\s*(am|pm|h|uhr)?$/i); if (!m) return null; let hour = Number(m[1]); const end = (m[3] || '').toLowerCase(); const late = other.trim().match(/^(\d{1,2}).*pm$/i); if ((end === 'pm' || (!/m$/.test(end) && late && hour < Number(late[1]))) && hour < 12) hour += 12; if (end === 'am' && hour === 12) hour = 0; return hour <= 24 && Number(m[2] || 0) < 60 ? `${hour}:${m[2] || '00'}` : null; };
+  const rows = []; let days = []; let last = null;
+  for (const part of String(text || '').split(/[,;\n]/).map((x) => x.trim()).filter(Boolean)) {
+    const m = part.match(/^(\D*?)\s*:?\s*(\d.*|closed)$/i); if (!m) { days.push(part); continue; }
+    const names = [...days, m[1].trim()].filter(Boolean).join(', '); days = []; if (names && !parseDays(names)) return null; last = names || last; if (!last) return null;
+    if (/^closed$/i.test(m[2])) { rows.push({ days: last, closed: true }); continue; }
+    const [open, close, more] = m[2].split(/\s*(?:-|–|—|\bto\b|\buntil\b)\s*/); const row = { days: last, open: clock(open, close), close: clock(close || '') }; if (more || !row.open || !row.close) return null; rows.push(row);
+  }
+  return rows.length && !days.length ? rows : null;
+}
 const dayName = (lang, d) => new Intl.DateTimeFormat(lang, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + DAYS.indexOf(d))));
 const capital = (s, lang) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
 export function daysText(text, lang, daily) {

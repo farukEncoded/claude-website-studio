@@ -1,0 +1,79 @@
+name: real site
+
+# A clean computer, the real installer, a real website: what a new user goes through on Windows, macOS and Linux.
+on:
+  push:
+    branches: [main]
+    paths: ['skills/**', 'install.*', '.github/workflows/real-site.yml', 'tests/real/**', 'tests/everything.mjs']
+  workflow_dispatch:
+  schedule:
+    - cron: '43 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  first-site:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the skill (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File install.ps1
+      - name: Install the skill
+        if: runner.os != 'Windows'
+        run: bash install.sh
+      - name: Make a website
+        shell: bash
+        run: node tests/real/first-site.mjs "$HOME/.claude/skills/website-studio" "$RUNNER_TEMP/sites"
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-site-${{ matrix.os }}
+          path: ${{ runner.temp }}/sites/report
+          if-no-files-found: ignore
+
+  every-look:
+    strategy:
+      fail-fast: false
+      matrix:
+        looks: ['signal,ledger,almanac', 'atelier,corner,orbit', 'calm,nocturne,blueprint']
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Every section in English and Arabic, on phone, tablet and computer
+        run: node tests/real/all-looks.mjs ${{ matrix.looks }}
+
+  own-browser:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: A computer without Chrome gets the small browser
+        run: |
+          sudo rm -rf /usr/bin/google-chrome* /opt/google /usr/bin/chromium* /usr/local/share/chromium /usr/bin/microsoft-edge* /opt/microsoft/msedge
+          unset CHROME_PATH
+          bash install.sh
+          node tests/real/first-site.mjs "$HOME/.claude/skills/website-studio" "$RUNNER_TEMP/sites"

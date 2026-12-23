@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { UserError, clone, isDir, isFile, isPlainObject, nearest, printResult, readJson, writeJson, writeText } from './util.mjs';
-import { COMMON, FIELDS, projectDir, readSite, sectionIds, writeSite } from './content.mjs';
-import { SECTIONS } from './render.mjs';
+import { COMMON, ENTRY, FIELDS, GROUP, projectDir, readSite, sectionIds, writeSite } from './content.mjs';
+import { SECTIONS, hoursFrom } from './render.mjs';
 import { plain } from './text.mjs';
 
 // ---------------- history: the texts of a project after every change ----------------
@@ -51,10 +51,10 @@ function pageOf(site, slug) { const s = slug === 'home' || !slug ? 'index' : slu
 function findSection(page, token) { const ids = sectionIds({ sections: page.sections || [] }); const real = (page.sections || []).filter((s) => SECTIONS[s.kind]); const i = ids.indexOf(token); if (i >= 0) return page.sections.indexOf(real[i]); const k = (page.sections || []).findIndex((s) => s.kind === token || s.id === token); return k; }
 
 /** An item of a section by number or by name; looks inside menu groups as well. */
+function entries(holder) { const found = []; const collect = (h) => { for (const list of LISTS) if (Array.isArray(h?.[list])) h[list].forEach((x, key) => { found.push({ arr: h[list], key, name: nameOf(x) }); if (isPlainObject(x)) collect(x); }); }; collect(holder); return found; }
 function pickItem(holder, token) {
   if (/^\d+$/.test(token)) { const list = LISTS.find((l) => Array.isArray(holder?.[l])); return list ? { arr: holder[list], key: Number(token) - 1 } : null; }
-  const found = []; const collect = (h) => { for (const list of LISTS) if (Array.isArray(h?.[list])) h[list].forEach((x, key) => { found.push({ arr: h[list], key, name: nameOf(x) }); if (isPlainObject(x)) collect(x); }); }; collect(holder);
-  return bestName(found, token);
+  return bestName(entries(holder), token);
 }
 /** The whole name counts before a whole word, a whole word before a part. Two that fit equally well: ask, never guess. */
 function bestName(list, token) {
@@ -72,6 +72,7 @@ export function locate(site, text, { page: slug = null } = {}) {
   if (special) { const f = special[2].replace(/^photos\//, ''); const m = site.photos[f]; site.photos[f] = isPlainObject(m) ? m : m ? { alt: m } : {}; return { holder: site.photos[f], key: special[1], what: `${special[1]} of ${f}` }; }
   let page = slug ? pageOf(site, slug) : null; if (slug && !page) throw new UserError(`There is no page "${slug}".`, `Pages: ${(site.pages || []).map((p) => p.slug).join(', ')}`);
   const slash = t.match(/^([a-z0-9-]+)[/:](.*)$/i); if (slash && pageOf(site, slash[1])) { page = pageOf(site, slash[1]); t = slash[2]; }
+  else if (slash && /^[a-z0-9-]+\//.test(t) && !(site.pages || []).some((p) => findSection(p, slash[1]) >= 0)) throw new UserError(`There is no page "${slash[1]}".`, `Pages: ${(site.pages || []).map((p) => p.slug).join(', ')}`);
   let parts = t.split('.').map((x) => x.trim()).filter(Boolean); if (!parts.length) throw new UserError('Nothing to change was named.', 'For example: hero.title="Fresh bread at seven"');
   const own = page || pageOf(site, 'index'); let holder; let section = null; let start = 0;
   const at = (p) => (p ? findSection(p, parts[0]) : -1);
@@ -92,16 +93,24 @@ export function locate(site, text, { page: slug = null } = {}) {
     holder = p.sections[i]; section = parts[0]; start = 1; return walk();
   }
   function walk() {
+    const kind = section ? holder.kind : null; let level = section ? 'section' : 'other';
+    /** A name that is neither there nor understood would only be saved, never shown: say so instead. */
+    const known = (key, i) => {
+      const fields = level === 'section' ? [...COMMON, ...(FIELDS[kind] || []), 'alt'] : level === 'entry' && ENTRY[kind] ? [...ENTRY[kind], ...(GROUP[kind] || []), 'alt'] : null; if (!fields || key in holder || fields.includes(key) || key.startsWith('$')) return;
+      const names = [...new Set(entries(holder).map((x) => x.name).filter(Boolean))]; const near = nearest(key, [...fields, ...names]).slice(0, 3); const show = fields.filter((f) => !['kind', 'id', 'class', 'nav', 'tone', 'layout', 'button2', 'buttons', 'alt'].includes(f));
+      throw new UserError(`There is no "${key}" in ${parts.slice(0, i).join('.')}.`, `${near.length ? `Did you mean ${near.join(' or ')}? ` : ''}${names.length ? `Entries: ${names.slice(0, 12).join(', ')}. ` : ''}Parts: ${show.join(', ')}`);
+    };
     for (let i = start; i < parts.length; i++) {
       const last = i === parts.length - 1; let key = parts[i];
       if (Array.isArray(holder)) { if (/^\d+$/.test(key)) key = Number(key) - 1; else { const k = bestName(holder.map((x, n) => ({ key: n, name: nameOf(x) })), key)?.key ?? -1; if (k < 0) throw new UserError(`There is no "${key}" in ${parts.slice(0, i).join('.')}.`, `There is: ${holder.map((x) => nameOf(x)).filter(Boolean).slice(0, 12).join(', ')}`); key = k; } }
       else if (section && !(key in holder) && (/^\d+$/.test(key) || !last)) { const r = pickItem(holder, key); if (r) { holder = r.arr; key = r.key; } else if (/^\d+$/.test(key)) throw new UserError(`"${section}" has no list to count in.`); }
       else if (section && last && !(key in holder)) { const r = [...COMMON, ...(FIELDS[holder.kind] || [])].includes(key) ? null : pickItem(holder, key); if (r) { holder = r.arr; key = r.key; } }
+      if (typeof key === 'string' && !Array.isArray(holder)) known(key, i);
       if (last) return { holder, key, what: parts.join('.'), page: page?.slug, section };
       if (holder[key] === undefined) { if (Array.isArray(holder)) throw new UserError(key < 0 ? `Counting starts at 1: ${parts.slice(0, i).join('.')}.1 is the first entry.` : `${parts.slice(0, i).join('.')} has ${holder.length} entr${holder.length === 1 ? 'y' : 'ies'}.`, `By number or by name: ${holder.map((x, n) => `${n + 1} ${nameOf(x)}`).slice(0, 12).join(', ')}`); holder[key] = {}; }
       if (typeof holder[key] === 'string') { const next = parts[i + 1]; holder[key] = next === 'to' || next === 'text' ? { text: holder[key] } : holder[key]; }
       if (typeof holder[key] !== 'object') throw new UserError(`"${parts.slice(0, i + 1).join('.')}" is a text and has no "${parts[i + 1]}".`);
-      holder = holder[key];
+      const list = Array.isArray(holder); holder = holder[key]; if (list) level = level === 'buttons' ? 'other' : 'entry'; else if (key === 'buttons') level = 'buttons'; else if (!Array.isArray(holder)) level = 'other';
     }
     return null;
   }
@@ -110,6 +119,19 @@ export function locate(site, text, { page: slug = null } = {}) {
 const value = (raw) => { const t = raw.trim(); if (/^[[{]/.test(t)) { try { return JSON.parse(t); } catch { throw new UserError(`This is not valid JSON: ${t.slice(0, 80)}`, 'Put plain words without brackets, or check the quotes.'); } } if (t === 'true' || t === 'false') return t === 'true'; return raw.replace(/\\n/g, '\n').trim(); };
 const short = (v) => (v === undefined ? '(nothing)' : typeof v === 'string' ? v.replace(/\s+/g, ' ').slice(0, 90) : JSON.stringify(v).slice(0, 90));
 
+const cellsOf = (v, like) => Object.fromEntries(v.split('|').map((x) => x.trim()).map((c, i) => [like[i] || `text${i}`, c]));
+const textKeys = (o) => Object.keys(o).filter((k) => typeof o[k] === 'string' && !k.startsWith('$') && k !== 'kind' && k !== 'id');
+/** One text in place of something with several parts: only where it is clear which part is meant. */
+function replaced(before, v, where, at) {
+  const parts = textKeys(before);
+  if (before.kind && at.section && Array.isArray(at.holder)) throw new UserError(`"${where}" is a whole section, and one text cannot replace it.`, `Name the part: ${(parts.length ? parts : ['title', 'text']).slice(0, 5).map((k) => `${where}.${k}`).join(', ')}. To take the section away: "${where}="`);
+  if (typeof at.key === 'number' && v.includes('|')) return { ...before, ...cellsOf(v, parts) };
+  if (['button', 'button2', 'notice'].includes(at.key) || (parts.length && parts.every((k) => k === 'text' || k === 'to'))) return { ...before, text: v };
+  if (parts.includes('photo') && /\.(jpe?g|png|webp|avif|gif|svg)$/i.test(v)) return { ...before, photo: v };
+  if ('alt' in before && !('photo' in before)) return { ...before, alt: v };
+  throw new UserError(`"${where}" has several parts, so one text cannot replace it.`, `Name the part: ${(parts.length ? parts : Object.keys(before)).slice(0, 8).map((k) => `${where}.${k}`).join(', ')}`);
+}
+
 /** One change, "path=value", "path+=value" (add to a list) or "path=" (take away). Changes `site` and says what happened. */
 export function applySet(site, expr, options = {}) {
   const m = String(expr).match(/^([^=]+?)(\+?=)([\s\S]*)$/); if (!m) throw new UserError(`"${expr}" is not a change.`, 'Write place=words, for example: hero.title="Fresh bread at seven"');
@@ -117,14 +139,35 @@ export function applySet(site, expr, options = {}) {
   if (op === '+=') {
     let list = at.holder[at.key]; if (isPlainObject(list)) { const name = LISTS.find((l) => Array.isArray(list[l])) || 'items'; list = list[name] ||= []; }
     if (list === undefined) list = at.holder[at.key] = []; if (!Array.isArray(list)) throw new UserError(`${where} is not a list, so nothing can be added to it.`);
-    let v = value(raw); if (typeof v === 'string' && v.includes('|') && list.some(isPlainObject)) { const cells = v.split('|').map((x) => x.trim()); const like = Object.keys(list.find(isPlainObject)).filter((k) => typeof list.find(isPlainObject)[k] === 'string'); v = Object.fromEntries(cells.map((c, i) => [like[i] || `text${i}`, c])); }
+    let v = value(raw); if (typeof v === 'string' && v.includes('|') && list.some(isPlainObject)) { v = cellsOf(v, textKeys(list.find(isPlainObject))); }
     list.push(v); return { where: at.what, page: at.page, section: at.section, before: null, after: short(v), added: true };
   }
-  const v = raw.trim() === '' ? undefined : value(raw); if (v === undefined && before === undefined) throw new UserError(`There is no ${at.what} that could be taken away.`, 'site.mjs undo <dir> goes back one step, if it was removed a moment ago.');
+  let v = raw.trim() === '' ? undefined : value(raw); if (at.key === 'hours' && at.holder === site.contact && typeof v === 'string') { const rows = hoursFrom(v); if (!rows) throw new UserError(`"${v}" cannot be read as opening hours.`, 'Write them like: hours="mon-fri 7:00-18:00, sat 8:00-13:00, sun closed"'); v = rows; }
+  if (v === undefined && before === undefined) throw new UserError(`There is no ${at.what} that could be taken away.`, 'site.mjs undo <dir> goes back one step, if it was removed a moment ago.');
   if (v === undefined) { if (Array.isArray(at.holder)) at.holder.splice(at.key, 1); else delete at.holder[at.key]; }
-  else if (isPlainObject(before) && typeof v === 'string' && ('text' in before || 'to' in before) && at.key === 'button') at.holder[at.key] = { ...before, text: v };
+  else if (isPlainObject(before) && !isPlainObject(v)) at.holder[at.key] = replaced(before, String(v), where, at);
+  else if (Array.isArray(before) && !Array.isArray(v)) { if (before.some((x) => typeof x === 'object')) throw new UserError(`"${where}" is a list, and one text cannot replace it.`, `Change one entry (${where}.1), add one (${where}+=…) or take the list away ("${where}=").`); at.holder[at.key] = [v]; }
   else at.holder[at.key] = v;
   return { where: at.what, page: at.page, section: at.section, before: before === undefined ? null : short(before), after: v === undefined ? null : short(v), removed: v === undefined };
+}
+
+/** Every place `set` can change, with its present words: what `set <dir>` shows when no change is named. */
+export function placesOf(site, { page: only = null } = {}) {
+  const out = []; const can = (place, holder, key, slug) => { try { const at = locate(site, place, { page: slug }); return at.holder === holder && at.key === key; } catch { return false; } };
+  const add = (place, holder, key, slug = null) => { const v = holder?.[key]; if (v === undefined || v === null || isPlainObject(v) || (Array.isArray(v) && v.some((x) => typeof x === 'object'))) return; if (can(place, holder, key, slug)) out.push({ place: slug && slug !== 'index' ? `${slug}/${place}` : place, now: short(v) }); };
+  if (!only) {
+    add('name', site, 'name'); for (const [k, h, f] of [['look', site.look, 'style'], ['accent', site.look, 'accent'], ...['phone', 'whatsapp', 'email', 'address'].map((x) => [x, site.contact, x])]) add(k, h, f); if (site.contact?.hours) out.push({ place: 'hours', now: short(site.contact.hours) });
+    if (isPlainObject(site.notice)) add('notice.text', site.notice, 'text'); for (const k of ['text', 'to']) add(`nav.button.${k}`, site.nav?.button, k); for (const k of ['text', 'small']) add(`footer.${k}`, site.footer, k);
+  }
+  const fields = (at, o, slug) => { for (const [k, v] of Object.entries(o)) { if (k.startsWith('$') || k === 'kind' || k === 'id') continue; if (isPlainObject(v)) { for (const f of ['text', 'to']) add(`${at}.${k}.${f}`, v, f, slug); continue; } add(`${at}.${k}`, o, k, slug); } };
+  for (const p of site.pages || []) {
+    const slug = p.slug || 'index'; if (only && slug !== only) continue; for (const k of ['title', 'description', 'nav']) if (p[k] !== undefined) out.push({ place: `${slug}.${k}`, now: short(p[k]) });
+    const ids = sectionIds({ sections: p.sections || [] }); (p.sections || []).filter((s) => SECTIONS[s.kind]).forEach((s, i) => {
+      fields(ids[i], s, slug);
+      const walk = (h, path) => { for (const list of LISTS) if (Array.isArray(h[list])) h[list].forEach((x, n) => { if (!isPlainObject(x)) return; const inside = LISTS.some((l) => Array.isArray(x[l])); const name = nameOf(x); const byName = name && !/[.=/:]/.test(name) && !/^\d+$/.test(name) && !['items', 'groups', 'photos', 'days'].includes(name) ? name : null; const first = Object.keys(x).find((k) => typeof x[k] === 'string' && !k.startsWith('$')); const at = byName && first && can(`${ids[i]}.${byName}.${first}`, x, first, slug) ? `${ids[i]}.${byName}` : `${path}.${list}.${n + 1}`; fields(at, x, slug); if (inside) walk(x, `${path}.${list}.${n + 1}`); }); }; walk(s, ids[i]);
+    });
+  }
+  return out;
 }
 
 // ---------------- commands ----------------
@@ -148,7 +191,7 @@ async function rebuild(dir, args, changes, label, extra = {}) {
 }
 
 export async function cmdSet(args) {
-  const [where, ...exprs] = args._; const dir = projectDir(where); if (!exprs.length) throw new UserError('What should change?', 'Example: site.mjs set <dir> "hero.title=Fresh bread at seven" "menu.baguette.price=$3.40" accent=#1F6F5C --show');
+  const [where, ...exprs] = args._; const dir = projectDir(where); if (!exprs.length) return printResult({ ok: true, places: placesOf(readSite(dir), { page: args.page || null }), example: 'site.mjs set <dir> "hero.title=Fresh bread at seven" "menu.baguette.price=$3.40" accent=#1F6F5C --show' }, args.json, (r) => `${r.places.map((p) => `${p.place} = ${p.now}`).join('\n')}\n\nExample: ${r.example}`);
   const site = readSite(dir); remember(dir, 'before a change'); const changes = exprs.map((e) => applySet(site, e, { page: args.page || null }));
   writeSite(dir, site); await rebuild(dir, args, changes, exprs.join(' · '));
 }

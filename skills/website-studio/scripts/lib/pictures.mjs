@@ -9,8 +9,10 @@ import { withBrowser } from './browser.mjs';
 
 export const PHONE = { width: 390, height: 844, mobile: true };
 export const DESK = { width: 1280, height: 860 };
-export const isAddress = (s) => /^https?:\/\//i.test(s || '') || /^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(s || '');
-export const address = (s) => (/^https?:/i.test(s) ? s : `http://${s}`);
+const LOCAL = /^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i;
+/** An address, also without https:// in front, as people write it. A file or folder of that name comes first. */
+export const isAddress = (s) => /^https?:\/\//i.test(s || '') || LOCAL.test(s || '') || (/^(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}(?::\d+)?(?:[/?#].*)?$/iu.test(s || '') && !/^[^/]*\.(html?|json|css|m?js|md|txt|pdf|zip|docx?|xlsx?|jpe?g|png|webp|gif|svg)$/i.test(s) && !fs.existsSync(path.resolve(s)));
+export const address = (s) => (/^https?:/i.test(s) ? s : `${LOCAL.test(s) ? 'http' : 'https'}://${s}`);
 
 /** Slices of a whole page, made smaller. */
 async function slices(page, { tall, scale, max }) {
@@ -29,7 +31,7 @@ export async function compose(browser, columns, file, { gap = 20, dark = false, 
   fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:${gap}px;display:inline-flex;gap:${gap}px;align-items:flex-start;background:${dark ? '#26282c' : '#c9ccd1'};font:600 17px/1.3 system-ui,"Segoe UI",sans-serif;color:${dark ? '#fff' : '#16181c'}}h2{font:inherit;margin:0 0 10px}img{display:block;margin-bottom:${gap}px;box-shadow:0 1px 5px rgb(0 0 0/.35)}section{flex:none}</style>${body}`);
   const s = await serve(dir); const width = columns.reduce((a, c) => a + Math.max(...c.items.map((i) => i.w)) + gap, gap);
   const page = await browser.page({ width: Math.ceil(width), height: 800 });
-  try { await page.goto(s.url, { quiet: 0 }); await page.loadAll(); fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true }); fs.writeFileSync(file, await page.screenshot({ full: true })); } finally { await page.close(); await s.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+  try { await page.goto(s.url, { quiet: 0 }); await page.loadAll(); fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true }); const tall = await page.evaluate(() => Math.ceil(document.body.getBoundingClientRect().height)); fs.writeFileSync(file, await page.screenshot({ clip: { x: 0, y: 0, width: Math.ceil(width), height: Math.min(14000, Math.max(120, tall)) } })); } finally { await page.close(); await s.close(); fs.rmSync(dir, { recursive: true, force: true }); }
   return file;
 }
 
@@ -84,13 +86,14 @@ export async function cmdLooks(args) {
 }
 
 export async function cmdShot(args) {
-  const [what] = args._; const at = args.at || args.section || null; const { projectDir, readSite } = await import('./content.mjs');
+  const [what] = args._; const at = args.at || args.section || null; const { projectDir, readSite, sectionIds } = await import('./content.mjs');
   if (isAddress(what)) {
     const out = path.resolve(args.out || 'pictures'); const name = new URL(address(what)).host.replace(/[^a-z0-9]+/gi, '-');
     const files = await withBrowser(async (b) => (at ? [await partShot(b, address(what), at, path.join(out, `${name}-part`))] : (await pageSheets(b, address(what), path.join(out, name))).files));
     return printResult({ ok: true, files }, args.json, (r) => r.files.join('\n'));
   }
-  const dir = projectDir(what); readSite(dir); const out = path.resolve(args.out || path.join(dir, '.studio', 'pictures')); const page = String(args.page || 'index').replace(/\.html$/, '');
+  const dir = projectDir(what); const pages = readSite(dir).pages || []; const out = path.resolve(args.out || path.join(dir, '.studio', 'pictures')); const named = String(at || '').replace(/^#/, ''); const holds = at && !args.page ? pages.find((p) => sectionIds({ sections: p.sections || [] }).includes(named)) : null; const page = String(args.page || holds?.slug || 'index').replace(/\.html$/, '');
+    if (at && !args.page && !holds && /^[a-z0-9-]+$/i.test(named)) throw new UserError(`There is no section "${named}".`, pages.map((p) => `${p.slug}: ${sectionIds({ sections: p.sections || [] }).join(', ')}`).join('\n     '));
   const site = await serve(path.join(dir, 'docs'));
   try {
     const files = await withBrowser(async (b) => { const url = `${site.url}${page === 'home' ? 'index' : page}.html`; return at ? [await partShot(b, url, at.startsWith('#') || /[.\s>[]/.test(at) ? at : `#${at}`, path.join(out, `${page.replace(/\//g, '-')}-part`))] : (await pageSheets(b, url, path.join(out, page.replace(/\//g, '-')))).files; });

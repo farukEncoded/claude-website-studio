@@ -1,0 +1,16 @@
+{
+  "name": "website-studio",
+  "owner": { "name": "farukEncoded", "url": "https://github.com/farukEncoded" },
+  "metadata": {
+    "description": "Website Studio: make, improve, check and publish websites by chatting with Claude."
+  },
+  "plugins": [
+    {
+      "name": "website-studio",
+      "source": "./",
+      "description": "Make websites by chatting: new sites, better versions of old ones, design polish for existing apps, small changes and publishing, in 31 languages.",
+      "category": "design",
+      "keywords": ["website", "landing-page", "portfolio", "ui", "design", "accessibility", "github-pages"]
+    }
+  ]
+}

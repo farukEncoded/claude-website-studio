@@ -8,7 +8,8 @@ import { ownStandIn, standInCss } from './standins.mjs';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const cacheDir = () => path.join(studioHome(), 'fonts');
-const get = (url) => fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) });
+/** WEBSITE_STUDIO_OFFLINE=1 builds without asking for anything: with the fonts of the visitor, or those already here. */
+const get = async (url) => { if (process.env.WEBSITE_STUDIO_OFFLINE) throw new Error('offline'); return fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) }); };
 
 /** Google's css2 answer as a list of faces. */
 export function parseFontCss(css) {

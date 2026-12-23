@@ -1,0 +1,68 @@
+// Real pages in a real browser: a site is made, checked, changed, translated, packed and compared through the command line,
+// and a page full of known faults shows that the check finds them. Nothing here goes online.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); const TMP = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ws-site-'))); const HOME = path.join(TMP, 'home');
+fs.mkdirSync(HOME, { recursive: true }); fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify({ version: 1, defaults: { outputDir: path.join(HOME, 'Websites') } })); Object.assign(process.env, { WEBSITE_STUDIO_HOME: HOME, WEBSITE_STUDIO_OFFLINE: '1', STUDIO_NO_UPDATE_CHECK: '1' });
+const { findBrowser, withBrowser } = await import('../skills/website-studio/scripts/lib/browser.mjs'); const { checkPages, countOf } = await import('../skills/website-studio/scripts/lib/check.mjs'); const { serve } = await import('../skills/website-studio/scripts/lib/serve.mjs');
+const { buildSite } = await import('../skills/website-studio/scripts/lib/build.mjs'); const { readSite, writeSite } = await import('../skills/website-studio/scripts/lib/content.mjs'); const { unzip } = await import('../skills/website-studio/scripts/lib/zip.mjs'); const { picture, writeEverything } = await import('./everything.mjs'); const { writeOldSite } = await import('./old-site.mjs');
+const skip = !findBrowser() && !process.env.CI ? 'no browser on this computer' : false;
+test.after(() => fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5 }));
+
+/** The command line, as Claude uses it. */
+function site(...args) {
+  return new Promise((resolve) => {
+    const c = spawn(process.execPath, [path.join(ROOT, 'skills', 'website-studio', 'scripts', 'site.mjs'), ...args, '--json'], { env: { ...process.env, GH_CONFIG_DIR: path.join(HOME, 'gh'), GH_TOKEN: '', GITHUB_TOKEN: '' } }); let out = ''; let err = '';
+    c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.on('close', (status) => { let data = null; try { data = JSON.parse(out); } catch { /* shown by the assert */ } resolve({ status, data, all: out + err }); });
+  });
+}
+const html = (dir, f = 'index.html') => fs.readFileSync(path.join(dir, 'docs', f), 'utf8');
+
+const FAULTS = `<!DOCTYPE html><html><head><title></title><meta name="viewport" content="width=device-width, user-scalable=no"><style>body{margin:0;font:16px Arial;color:#222}.pale{color:#bbb}.tiny{font-size:9px}.wide{width:1500px;background:#eee}.cut{width:90px;overflow:hidden;white-space:nowrap}.a{position:absolute;top:300px;left:10px}.box{height:420px}img{display:block}</style></head><body>
+<h1>First</h1><h1>Second</h1><h4>Skipped two levels</h4><p class="pale">Words that are far too pale to read</p><p class="tiny">Words that are far too small to read</p><div class="wide">Wider than any phone</div><p class="cut">This sentence is cut off after a few words</p>
+<p class="a">One text lies here</p><p class="a">Another text on top of it</p><div class="box"></div><img src="there.png" width="300" height="60"><img src="gone.png" alt="Missing"><a href="#">Nowhere</a> <a href="#not-there">A part that does not exist</a> <a href="missing.html">Missing page</a> <button></button><form><input name="mail" placeholder="Email"><button>Send</button></form></body></html>`;
+
+test('the check finds known faults and says how to fix them', { skip }, async () => {
+  const dir = path.join(TMP, 'faults'); fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'index.html'), FAULTS); fs.writeFileSync(path.join(dir, 'there.png'), picture(300, 200, [80, 80, 200])); const s = await serve(dir);
+  const r = await withBrowser((b) => checkPages(b, [{ url: `${s.url}index.html`, name: 'index' }], { sizes: ['phone', 'computer'] })); await s.close(); const codes = new Set(r.findings.map((f) => f.code));
+  for (const c of ['contrast', 'text-small', 'too-wide', 'text-cut', 'text-overlap', 'picture-no-alt', 'picture-stretched', 'picture-broken', 'link-dead', 'link-nowhere', 'link-broken', 'no-name', 'field-placeholder', 'form-dead', 'many-h1', 'heading-skip', 'no-lang', 'no-title', 'no-zoom', 'no-description']) assert.ok(codes.has(c), `finds ${c}; found: ${[...codes].join(', ')}`);
+  assert.ok(r.findings.every((f) => f.what && f.fix && f.sizes), 'every finding says what and how'); assert.deepEqual(r.unfinished, []);
+});
+
+test('every kind of section, on phone and computer, has no fault', { skip }, async () => {
+  const dir = writeEverything(path.join(TMP, 'all'), { look: 'orbit', languages: [] }); const built = await buildSite(dir); assert.deepEqual(built.problems.filter((p) => p.level === 'error'), []); const s = await serve(built.out);
+  const r = await withBrowser((b) => checkPages(b, built.pages.map((p) => ({ url: s.url + p.file, name: p.file.replace('.html', '') })), { own: true, sample: true, sizes: ['phone', 'computer'] })); await s.close();
+  assert.equal(countOf(r.findings).errors, 0, JSON.stringify(r.findings.filter((f) => f.level === 'error').slice(0, 3))); assert.deepEqual(r.unfinished, []);
+  for (const p of built.pages) { const t = html(dir, p.file); assert.ok(!/<(?:script|link|img|iframe)[^>]+(?:src|href)="https?:(?!\/\/[^"]*"[^>]*rel=)/i.test(t.replace(/<link rel="(?:canonical|alternate)"[^>]*>/g, '')), `${p.file} loads nothing from elsewhere`); assert.ok(!/document\.cookie|localStorage/.test(t)); }
+});
+
+test('from a name to a finished site: new, write, photos, review, change, undo, translate, pack', { skip }, async () => {
+  const made = await site('new', 'Bella Bakery', '--type', 'local', '--look', 'almanac', '--about', 'a small bakery in Bristol'); assert.equal(made.status, 0, made.all); const dir = made.data.dir; assert.equal(path.dirname(dir), path.join(HOME, 'Websites')); assert.ok(made.data.ask.length && made.data.sections.includes('hero'));
+  const early = await site('build', dir); assert.equal(early.status, 2, 'an unwritten site is not called finished'); assert.ok(early.data.problems.some((p) => /not written yet/.test(p.what)));
+  const shots = path.join(TMP, 'pictures of hers'); fs.mkdirSync(shots); fs.writeFileSync(path.join(shots, 'IMG_0001.png'), picture(1500, 1000, [190, 140, 80])); const added = await site('photos', 'add', dir, shots); assert.equal(added.status, 0, added.all); assert.equal(added.data.added.length, 1); const file = path.basename(added.data.added[0].file);
+  const s = readSite(dir); s.sample = true; s.nav = { button: { text: 'Call us', to: 'phone' } }; s.contact = { phone: '+44 117 496 0123', address: '3 Mill Lane\nBristol', hours: 'tue-sat 7:00-14:00, sun-mon closed' }; s.photos = { [file]: { alt: 'Loaves on a wooden shelf' } };
+  s.pages = [{ slug: 'index', title: 'Bella Bakery: bread from Mill Lane', description: 'Sourdough and rolls from the stone oven on Mill Lane in Bristol, Tuesday to Saturday from seven until the shelves are empty.', sections: [{ kind: 'hero', title: 'Bread from Mill Lane', text: 'Baked during the night, on the shelf at seven.', photo: file, button: { text: 'Call the shop', to: 'phone' } }, { kind: 'menu', title: 'On the shelf', items: [{ name: 'Mill loaf', price: '£4.20', text: 'Rye and wheat, two days of rest' }, { name: 'Roll', price: '£0.80' }] }, { kind: 'visit', title: 'Find us' }] }]; writeSite(dir, s);
+  const review = await site('review', dir); assert.equal(review.status, 0, review.all); assert.equal(review.data.toFix, 0, review.all); assert.ok(review.data.pictures.length && review.data.pictures.every((p) => fs.existsSync(p))); assert.match(html(dir), /<h1[^>]*>Bread from Mill Lane<\/h1>/); assert.match(html(dir), /"openingHours|openingHoursSpecification/); assert.match(html(dir), /srcset="/);
+  const change = await site('set', dir, 'menu.roll.price=£0.90', 'accent=#1F6F5C'); assert.equal(change.status, 0, change.all); assert.equal(change.data.changes[0].before, '£0.80'); assert.match(html(dir), /£0\.90/);
+  const wrong = await site('set', dir, 'menu.cake.price=£3'); assert.equal(wrong.status, 1); assert.match(wrong.data.error, /There is no "cake" in menu/);
+  const back = await site('undo', dir); assert.equal(back.status, 0, back.all); assert.match(html(dir), /£0\.80/); assert.doesNotMatch(html(dir), /£0\.90/); assert.ok(!readSite(dir).look.accent);
+  const ar = await site('translate', dir, 'ar'); const f = path.join(dir, 'i18n', 'ar.json'); assert.ok(ar.data.languages[0].missing.length > 5); const words = JSON.parse(fs.readFileSync(f, 'utf8')); for (const k of Object.keys(words)) if (!k.startsWith('$')) words[k] = 'خبز'; fs.writeFileSync(f, JSON.stringify(words)); assert.equal((await site('build', dir)).status, 0); assert.match(html(dir, 'ar/index.html'), /<html lang="ar" dir="rtl"/); assert.match(html(dir), /hreflang|lang="ar"/);
+  const pack = await site('pack', dir); assert.equal(pack.status, 0, pack.all); const names = unzip(fs.readFileSync(pack.data.file)).map((x) => x.name); assert.ok(names.includes('index.html') && names.includes('ar/index.html') && !names.some((n) => /site\.json|FACTS|\.studio/.test(n)), 'the editable project stays at home');
+  const one = await site('pack', dir, '--single'); assert.ok(!/(?:src|href)="assets\//.test(fs.readFileSync(one.data.file, 'utf8')), 'one file without anything beside it');
+  const where = await site('publish', dir); assert.equal(where.data.ways.length, 3); assert.equal(where.data.ways[0].ready, false, 'nobody is logged in here');
+});
+
+test('an old website is read, and what the new one lacks is named', { skip }, async () => {
+  const old = await serve(writeOldSite(path.join(TMP, 'old'))); const dir = path.join(TMP, 'new-garage');
+  try {
+    const read = await site('context', old.url, '--out', dir, '--pages', '10'); assert.equal(read.status, 0, read.all); assert.ok(read.data.facts.phones.some((p) => /555 0110/.test(p))); assert.ok(read.data.pages.length >= 4); assert.ok(!fs.existsSync(path.join(dir, 'site.json')), 'reading makes no website');
+    const made = await site('new', "Miller's Garage", '--type', 'trades', '--out', dir); assert.equal(made.status, 0, made.all); const s = readSite(dir); s.sample = true; s.contact = { phone: '+1 555 0110' }; s.pages = [{ slug: 'index', title: "Miller's Garage", description: 'Repairs, inspections and tyres for every make, with the price before we start, in our workshop on Station Road.', sections: [{ kind: 'hero', title: 'You know the price before we start', text: 'Repairs, inspections and tyres.', button: { text: 'Call the workshop', to: 'phone' } }] }]; writeSite(dir, s);
+    const c = await site('compare', dir); assert.equal(c.status, 0, c.all); const what = JSON.stringify(c.data.missing); assert.match(what, /garage@example\.com/); assert.match(what, /\$79\.50|Price|price/); assert.ok(c.data.redirects && Object.keys(c.data.redirects).length >= 2, 'old addresses are listed');
+  } finally { await old.close(); }
+});

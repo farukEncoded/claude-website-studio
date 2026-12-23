@@ -2,8 +2,6 @@
 Active: D-001 separate repo, no shared code · D-002 plain HTML from site.json · D-004 the computer's own browser, no packages ·
 D-005 looks are compositions · D-006 truth and privacy rules · D-007 publish only the finished site · D-008 samples and showcase
 are built by GitHub Actions · D-009 stand-in fonts and measured photo shade
-Active: D-001 separate repo, no shared code · D-002 plain HTML from site.json · D-003 the project folder is the repo, docs/ is
-published · D-004 the computer's own browser, no packages · D-005 looks are compositions · D-006 truth and privacy rules
 
 ## D-001 A repo of its own, no shared runtime with video-studio — active
 2026-12-23 · claude-desktop/opus-5.6 · task: T-001

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Website Studio CLI: the helper the website-studio skill drives. Zero dependencies, Node 22+.
 // Run `node site.mjs help` for commands. Every command the agent parses supports --json.
-import { UserError, nearest, parseArgs } from './lib/util.mjs';
+import { spawnSync } from 'node:child_process';
+import { UserError, nearest, parseArgs, proxyEnv } from './lib/util.mjs';
 
 const SPEC = {
   booleans: ['json', 'yes', 'all', 'any', 'show', 'list', 'redo', 'fresh', 'skip', 'undo', 'force', 'help', 'welcome', 'build', 'sheet', 'links', 'download', 'single', 'open', 'redirects', 'off', 'source', 'wait', 'private', 'done', 'original', 'large', 'status', 'pictures'],
@@ -79,6 +80,8 @@ async function main(argv) {
   const args = parseArgs(rest, SPEC); if (args.help) { process.stdout.write(HELP.split('\n').filter((l, i, a) => new RegExp(`^  ${cmd}\\b`).test(l) || (/^ {6,}/.test(l) && [...a.slice(0, i)].reverse().find((x) => /^  \S/.test(x))?.startsWith(`  ${cmd}`))).join('\n') + '\n'); return undefined; }
   const [mod, fn] = COMMANDS[cmd]; return (await import(`./lib/${mod}.mjs`))[fn](args);
 }
+
+const again = process.argv[2] === 'preview' ? null : proxyEnv(); if (again) process.exit(spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: again, windowsHide: true }).status ?? 1);
 
 main(process.argv.slice(2)).catch((e) => {
   const json = process.argv.includes('--json'); process.exitCode = 1;
