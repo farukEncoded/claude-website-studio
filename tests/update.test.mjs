@@ -128,8 +128,15 @@ test('a copied skill: look first, then update, keep settings, and go back', asyn
   assert.equal((await site(dir, home, ['version'])).data.version, '9.1.0');
   assert.equal((await site(dir, home, ['update', '--yes'])).data.changed, false);
 
+  fs.rmSync(path.join(dir, 'new-file.md'));
+  const fresh = await site(dir, home, ['update', '--fresh', '--yes']);
+  assert.equal(fresh.data.changed, true, fresh.out + fresh.err);
+  assert.ok(fs.existsSync(path.join(dir, 'new-file.md')), 'a fresh download repairs it');
+  assert.equal(fresh.data.undo, 'update --undo --yes', 'and the earlier version is still there to go back to');
+
   const back = await site(dir, home, ['update', '--undo', '--yes']);
   assert.equal(back.data.version, '0.0.9');
+  assert.match((await site(dir, home, ['update', '--undo'])).data.error, /no earlier version/);
   assert.ok(fs.existsSync(path.join(dir, 'old-file.md')));
   assert.equal((await site(dir, home, ['version'])).data.version, '0.0.9');
 });
