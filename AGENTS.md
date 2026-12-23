@@ -18,10 +18,11 @@ https://farukencoded.github.io/claude-website-studio/.
 - `examples/` — ten made-up sample sites (`site.json` and photos; their `docs/` is built, never committed).
 - `showcase/` — source of the public site, itself a website-studio project with own sections (`custom/`, `custom.css`).
 - `tests/` — `node --test` unit and browser tests; `tests/real/first-site.mjs` makes a real site with an installed skill,
-  `tests/real/all-looks.mjs` checks every look on a page with every kind of section.
+  `tests/real/all-looks.mjs` checks every look on a page with every kind of section, `tests/real/cloud/` is a stand-in for
+  Claude's cloud (Docker, a filtering proxy).
 - `tools/` — `pack.mjs` (release ZIP), `showcase.mjs` (samples, all looks, pictures and showcase into `_site/`), `stand-ins.mjs`.
 - `.github/workflows/` — `ci.yml` (tests on 3 systems), `real-site.yml` (installer and a real site on clean machines),
-  `pages.yml` (builds and publishes `_site/`), `release.yml` (tag `vX.Y.Z` → release with `website-studio.zip`).
+  `pages.yml` (builds and publishes `_site/`), `cloud.yml` (the stand-in for the cloud), `release.yml` (tag `vX.Y.Z` → release with `website-studio.zip`).
 
 ## Commands
 - Tests: `node --test "tests/*.test.mjs"` · every look: `node tests/real/all-looks.mjs [look,look]` (about 45 s per look)
@@ -30,6 +31,7 @@ https://farukencoded.github.io/claude-website-studio/.
 - Release: raise `version.json`, `plugin.json` and `CHANGELOG.md` together, then tag (see CONTRIBUTING.md)
 - All commands: `node skills/website-studio/scripts/site.mjs help`
 - Validate the plugin: `claude plugin validate .`
+- After adding or removing a skill file: `node tools/pack.mjs --list` (writes `files.txt`, which cloud installs read)
 - Try things without touching your own settings: set `WEBSITE_STUDIO_HOME` to an empty folder
 
 ## Conventions

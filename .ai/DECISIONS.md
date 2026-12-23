@@ -1,7 +1,8 @@
 # Decisions — claude-website-studio
 Active: D-001 separate repo, no shared code · D-002 plain HTML from site.json · D-004 the computer's own browser, no packages ·
 D-005 looks are compositions · D-006 truth and privacy rules · D-007 publish only the finished site · D-008 samples and showcase
-are built by GitHub Actions · D-009 stand-in fonts and measured photo shade · D-010 the showcase is a street made with the skill
+are built by GitHub Actions · D-009 stand-in fonts and measured photo shade · D-010 the showcase is a street made with the skill ·
+D-011 private Node.js first · D-012 no hidden data goes online · D-013 cloud sessions, tested with a stand-in
 
 ## D-001 A repo of its own, no shared runtime with video-studio — active
 2026-12-23 · claude-desktop/opus-5.6 · task: T-001
@@ -59,3 +60,20 @@ Decision: `showcase/` is a normal project whose own parts are `custom/*.html`: a
 one bakery in nine looks, three films from video-studio (4:5, music CC BY 4.0, credited). It is built twice: its picture for
 shared links (`share` in site.json) is a photo of its own street. Why: shows results instead of claims, and tests the
 "own parts" of the engine. Rejected: a feature page with icon cards; screenshots committed to the repo.
+
+## D-011 A private Node.js first — active
+2026-12-24 · claude-desktop/opus-5.6 · task: T-001 · depends on: D-004
+Decision: `bootstrap` puts a checksum-verified Node.js into `~/.website-studio/node` and prints its full path; winget and Homebrew are only
+the way out. A too old `node` hands over to a newer one by itself (`restart`). Why: no password, no change to the person's own Node.js.
+
+## D-012 Hidden data leaves every file that goes online — active
+2026-12-24 · claude-desktop/opus-5.6 · task: T-001 · depends on: D-006, D-007
+Decision: `hidden.mjs` takes place, camera, names and notes out of photos, drawings and films before they reach docs/, the ZIP or GitHub.
+Publishing is tested against a stand-in for GitHub with real git (`tests/publish.test.mjs`), never yet by `publish --yes` against GitHub.
+
+## D-013 Cloud sessions are a place of their own — active
+2026-12-24 · claude-desktop/opus-5.6 · task: T-001 · depends on: D-007
+Decision: files one by one where GitHub's archives are refused (`files.txt`); new sites go into the repository; `net.mjs` names blocked
+addresses and how to allow them; publishing there means `--to folder --out docs`, commit, GitHub Pages from /docs. `tests/real/cloud/` is a
+stand-in (Ubuntu behind a filtering proxy), run by `cloud.yml`. Why: a cloud session may write only to its own repository, and its
+computer is taken away. Not proven in a live session yet.
