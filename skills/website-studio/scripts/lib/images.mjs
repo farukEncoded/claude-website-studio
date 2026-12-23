@@ -1,4 +1,4 @@
-// Photos: read their size, remove hidden data (place, camera), and make small versions with the browser.
+// Photos: read their size and make small versions with the browser.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +33,7 @@ export function imageInfo(buf) {
     if (k === 'VP8 ') return { type: 'webp', width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff, turn: 1 };
   }
   const brand = buf.subarray(4, 12).toString('latin1');
-  if (/^ftyp(avif|avis)/.test(brand)) { const i = buf.indexOf('ispe'); if (i > 0) return { type: 'avif', width: buf.readUInt32BE(i + 8), height: buf.readUInt32BE(i + 12), turn: 1 }; }
+  if (/^ftyp(avif|avis)/.test(brand)) { const [width, height] = avifSize(buf); return width ? { type: 'avif', width, height, turn: 1 } : null; }
   if (/^ftyp(heic|heix|hevc|mif1|msf1)/.test(brand)) return { type: 'heic', width: 0, height: 0, turn: 1 };
   const head = buf.subarray(0, 4000).toString('utf8');
   if (/<svg[\s>]/i.test(head)) {
@@ -41,6 +41,27 @@ export function imageInfo(buf) {
     return { type: 'svg', width: num('width') || vb?.[2] || 300, height: num('height') || vb?.[3] || 150, turn: 1 };
   }
   return null;
+}
+/** The parts of an AVIF picture or a film between two places: [{ type, at, from, to }], from and to around the content. */
+export function boxes(buf, from, to) {
+  const out = [];
+  for (let p = from; p + 8 <= to;) {
+    let size = buf.readUInt32BE(p); let head = 8; if (size === 1) { size = Number(buf.readBigUInt64BE(p + 8)); head = 16; } else if (size === 0) size = to - p;
+    if (size < head || p + size > to) break; out.push({ type: buf.subarray(p + 4, p + 8).toString('latin1'), at: p, from: p + head, to: p + size }); p += size;
+  }
+  return out;
+}
+/** [width, height] as shown: of the main picture (not of its parts or its mask), with its rotation. */
+function avifSize(buf) {
+  try {
+    const find = (list, type) => list.find((b) => b.type === type); const meta = find(boxes(buf, 0, buf.length), 'meta'); const parts = boxes(buf, meta.from + 4, meta.to); const main = find(parts, 'pitm'); const id = buf[main.from] ? buf.readUInt32BE(main.from + 4) : buf.readUInt16BE(main.from + 4);
+    const about = find(parts, 'iprp'); const [all, who] = ['ipco', 'ipma'].map((t) => find(boxes(buf, about.from, about.to), t)); const facts = boxes(buf, all.from, all.to); const wide = buf[who.from] > 0; const long = buf[who.from + 3] & 1; let p = who.from + 8;
+    for (let left = buf.readUInt32BE(who.from + 4); left > 0; left--) {
+      const item = wide ? buf.readUInt32BE(p) : buf.readUInt16BE(p); p += wide ? 4 : 2; const mine = []; for (let k = buf[p++]; k > 0; k--) { mine.push(facts[(long ? buf.readUInt16BE(p) & 0x7fff : buf[p] & 0x7f) - 1]); p += long ? 2 : 1; }
+      if (item !== id) continue; const size = find(mine.filter(Boolean), 'ispe'); const turn = find(mine.filter(Boolean), 'irot'); const wh = [buf.readUInt32BE(size.from + 4), buf.readUInt32BE(size.from + 8)]; return turn && buf[turn.from] & 1 ? wh.reverse() : wh;
+    }
+  } catch { /* damaged */ }
+  return [0, 0];
 }
 function exifTurn(t) {
   try {
@@ -55,35 +76,6 @@ export function fileInfo(file) {
   const s = fs.statSync(file); const key = `${file}|${s.mtimeMs}|${s.size}`;
   if (!infoCache.has(key)) { const buf = fs.readFileSync(file); infoCache.set(key, { ...(imageInfo(buf) || { type: null, width: 0, height: 0 }), bytes: s.size, hash: createHash('sha1').update(buf).digest('hex').slice(0, 8) }); }
   return infoCache.get(key);
-}
-
-// ---------------- clean ----------------
-
-/** The same picture without place, camera, names and previews. The rotation mark of JPEG files is kept. */
-export function withoutHiddenData(buf) {
-  const info = imageInfo(buf);
-  if (info?.type === 'jpg') {
-    const out = [buf.subarray(0, 2)]; let p = 2;
-    if (info.turn > 1) out.push(Buffer.from([0xff, 0xe1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, info.turn, 0, 0, 0, 0, 0, 0]));
-    while (p + 4 <= buf.length && buf[p] === 0xff) {
-      const m = buf[p + 1]; if (m === 0xda) break; const len = buf.readUInt16BE(p + 2);
-      const icc = m === 0xe2 && buf.subarray(p + 4, p + 15).toString('latin1') === 'ICC_PROFILE';
-      if (!((m >= 0xe0 && m <= 0xef && !icc && m !== 0xee) || m === 0xfe)) out.push(buf.subarray(p, p + 2 + len));
-      p += 2 + len;
-    }
-    out.push(buf.subarray(p)); return Buffer.concat(out);
-  }
-  if (info?.type === 'png') {
-    const out = [buf.subarray(0, 8)]; let p = 8;
-    while (p + 12 <= buf.length) { const len = buf.readUInt32BE(p); const k = buf.subarray(p + 4, p + 8).toString('latin1'); if (!['tEXt', 'zTXt', 'iTXt', 'eXIf', 'tIME'].includes(k)) out.push(buf.subarray(p, p + 12 + len)); p += 12 + len; if (k === 'IEND') break; }
-    return Buffer.concat(out);
-  }
-  if (info?.type === 'webp') {
-    const out = []; let p = 12;
-    while (p + 8 <= buf.length) { const len = buf.readUInt32LE(p + 4); const end = p + 8 + len + (len & 1); const k = buf.subarray(p, p + 4).toString('latin1'); if (k !== 'EXIF' && k !== 'XMP ') { const c = Buffer.from(buf.subarray(p, end)); if (k === 'VP8X') c[8] &= ~0x0c; out.push(c); } p = end; }
-    const body = Buffer.concat(out); const head = Buffer.from(buf.subarray(0, 12)); head.writeUInt32LE(body.length + 4, 4); return Buffer.concat([head, body]);
-  }
-  return buf;
 }
 
 // ---------------- how bright is it (in the browser) ----------------

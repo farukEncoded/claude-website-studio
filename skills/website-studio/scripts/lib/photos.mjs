@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { UserError, expandHome, isDir, isFile, printResult, say, slugify } from './util.mjs';
+import { UserError, dropFolder, expandHome, isDir, isFile, printResult, say, slugify } from './util.mjs';
 import { ALLOWED, fetchFile, findPhotos, licenseSet, photoById, rankPhotos } from './library.mjs';
-import { PHOTO, fileInfo, fromHeic, imageInfo, resizeAll, withoutHiddenData } from './images.mjs';
+import { PHOTO, fileInfo, fromHeic, imageInfo, resizeAll } from './images.mjs';
+import { withoutHiddenData } from './hidden.mjs';
 import { projectDir, readSite, writeSite } from './content.mjs';
 import { withBrowser } from './browser.mjs';
 import { serve } from './serve.mjs';
@@ -20,7 +21,7 @@ export async function sheet(browser, items, out, { perRow = 4, cell = 300 } = {}
   items.forEach((x, i) => { const data = x.data || (x.file && isFile(x.file) ? fs.readFileSync(x.file) : null); if (data) { x.name = `${i}.${imageInfo(data)?.type || 'jpg'}`; fs.writeFileSync(path.join(dir, x.name), data); } });
   fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:18px;width:${perRow * (cell + 16)}px;display:grid;grid-template-columns:repeat(${perRow},${cell}px);gap:16px;background:#1b1d21;color:#fff;font:600 15px/1.3 system-ui,"Segoe UI",sans-serif}figure{margin:0}div{height:${Math.round(cell * 0.78)}px;background:#33363c;display:grid;place-items:center;overflow:hidden;border-radius:4px}img{max-width:100%;max-height:100%;display:block}figcaption{padding-top:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}b{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-right:8px;background:#fff;color:#111;border-radius:12px}</style>${items.map((x, i) => `<figure><div>${x.name ? `<img src="${x.name}">` : 'no preview'}</div><figcaption><b>${i + 1}</b>${h(x.label)}</figcaption></figure>`).join('')}`);
   const s = await serve(dir); const page = await browser.page({ width: perRow * (cell + 16) + 36, height: 700 });
-  try { await page.goto(s.url, { quiet: 0 }); await page.loadAll(); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, await page.screenshot({ full: true })); } finally { await page.close(); await s.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+  try { await page.goto(s.url, { quiet: 0 }); await page.loadAll(); fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, await page.screenshot({ full: true })); } finally { await page.close(); await s.close(); dropFolder(dir); }
   return out;
 }
 
@@ -54,7 +55,7 @@ async function get(args) {
   say(`> Downloading "${p.title}" (${p.licenseName}, ${p.source})`);
   const { buffer } = await fetchFile(p.file, { what: 'photo' }).catch((e) => { if (p.smaller && p.smaller !== p.file) return fetchFile(p.smaller, { what: 'photo' }); throw e; }); const file = target(dir, slugify(args.as || p.title, 36)); const out = path.join(dir, 'photos', file);
   const tmp = path.join(os.tmpdir(), `ws-get-${process.pid}-${Date.now()}`); fs.writeFileSync(tmp, buffer);
-  try { await shrink(tmp, out); } finally { fs.rmSync(tmp, { force: true }); }
+  try { await shrink(tmp, out); } finally { dropFolder(tmp); }
   const site = readSite(dir); site.photos = { ...(site.photos || {}), [file]: { alt: args.alt ? String(args.alt) : undefined, ...(p.needsCredit ? { credit: p.credit } : { from: `${p.licenseName}, ${p.source}${p.page ? `, ${p.page}` : ''}` }) } }; writeSite(dir, site, `photo ${file}`);
   const warnings = []; if (p.shareAlike) warnings.push('CC BY-SA: the credit is shown on the site; changed versions of the photo must stay under CC BY-SA too.'); if (/trademark|personality/i.test(p.restrictions || '')) warnings.push(`The library notes a restriction on this photo: ${p.restrictions}.`);
   const size = fileInfo(out); if (Math.max(size.width, size.height) < 1200) warnings.push('Too small for a picture across the whole screen; fine for half of it. Larger ones: photos search "…" --large');
@@ -74,9 +75,10 @@ async function add(args) {
     for (const [i, src] of files.entries()) {
       try {
         let from = src; const base = slugify(files.length === 1 && args.as ? args.as : path.basename(src, path.extname(src)), 40, 'photo'); if (/\.hei[cf]$/i.test(src) || fileInfo(src).type === 'heic') from = fromHeic(src, path.join(temp, `${i}.jpg`));
-        const info = fileInfo(from); if (!info.type) throw new UserError('not a picture'); const keep = ['svg', 'gif'].includes(info.type) || (Math.max(info.width, info.height) <= MAX_SIDE && info.bytes < 3e6);
-        const taken = new Set([...fs.readdirSync(path.join(dir, 'photos')), ...jobs.map((j) => path.basename(j.out))]); const ext = keep ? info.type : info.type === 'png' ? 'png' : 'jpg'; let name = `${base}.${ext}`; let k = 2; while (taken.has(name)) name = `${base}-${k++}.${ext}`; const out = path.join(dir, 'photos', name);
-        if (keep) fs.writeFileSync(out, withoutHiddenData(fs.readFileSync(from))); else jobs.push({ file: from, width: Math.round(info.width * Math.min(1, MAX_SIDE / Math.max(info.width, info.height))), type: ext === 'png' ? 'png' : 'jpeg', quality: 0.88, out });
+        const info = fileInfo(from); if (!info.type) throw new UserError('not a picture'); let same = null;
+        if (['svg', 'gif'].includes(info.type) || (Math.max(info.width, info.height) <= MAX_SIDE && info.bytes < 3e6)) try { same = withoutHiddenData(fs.readFileSync(from)); } catch { /* damaged: the browser draws it anew */ }
+        const taken = new Set([...fs.readdirSync(path.join(dir, 'photos')), ...jobs.map((j) => path.basename(j.out))]); const ext = same ? info.type : info.type === 'png' ? 'png' : 'jpg'; let name = `${base}.${ext}`; let k = 2; while (taken.has(name)) name = `${base}-${k++}.${ext}`; const out = path.join(dir, 'photos', name);
+        if (same) fs.writeFileSync(out, same); else jobs.push({ file: from, width: Math.round(info.width * Math.min(1, MAX_SIDE / Math.max(info.width, info.height))), type: ext === 'png' ? 'png' : 'jpeg', quality: 0.88, out });
         if (args.alt && files.length === 1) site.photos[name] = { ...(site.photos[name] || {}), alt: String(args.alt) }; added.push({ file: name, from: src });
       } catch (e) { skipped.push({ file: src, why: e.message, fix: e.fix || null }); }
     }
@@ -84,7 +86,7 @@ async function add(args) {
     if (jobs.length || (args.sheet !== false && added.length > 1)) await withBrowser(async (b) => { await resizeAll(b, jobs); if (args.sheet !== false && added.length > 1) picture = await sheet(b, added.slice(0, 40).map((x) => ({ label: x.file, file: path.join(dir, 'photos', x.file) })), path.join(dir, '.studio', 'pictures', 'photos.png'), { perRow: 5, cell: 260 }); });
     writeSite(dir, site, `${added.length} photo${added.length === 1 ? '' : 's'} added`);
     printResult({ ok: !skipped.length, added: added.map((x) => ({ ...x, ...(({ width, height }) => ({ width, height }))(fileInfo(path.join(dir, 'photos', x.file))) })), skipped, sheet: picture, note: 'Place, camera and other hidden data were removed from the copies. The originals were not changed.' }, args.json, (r) => [...r.added.map((x) => `photos/${x.file} (${x.width}x${x.height})`), ...r.skipped.map((x) => `Skipped ${x.file}: ${x.why}${x.fix ? ` ${x.fix}` : ''}`), r.sheet ? `Sheet: ${r.sheet}` : '', r.note].filter(Boolean).join('\n'));
-  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+  } finally { dropFolder(temp); }
 }
 
 /** Every photo of the project with its use, and one sheet to look at. */

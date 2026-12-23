@@ -32,6 +32,10 @@ s.pages = [{ slug: 'index', title: 'Corner Bakery: bread from seven', descriptio
   { kind: 'story', title: 'By hand, every night', text: 'The dough is shaped by hand, because soft dough does not like machines.', photo: 'dough.jpg' }, { kind: 'visit', title: 'Mill Street 12' }, { kind: 'contact', title: 'Order for Saturday', form: { fields: ['name', 'phone', 'message'] } }] }];
 fs.writeFileSync(file, JSON.stringify(s, null, 2));
 
+if (process.platform === 'darwin') {                     // only a Mac can write and read the photos of an iPhone by itself
+  const heic = path.join(work, 'IMG_0001.HEIC'); spawnSync('sips', ['-s', 'format', 'heic', path.join(root, 'examples', 'bakery', 'photos', 'dough.jpg'), '--out', heic]);
+  const added = site('photos', 'add', dir, heic, '--alt', 'Dough on a table'); expect('an iPhone photo is understood', added.added?.[0]?.file === 'img-0001.jpg' && added.added[0].width > 200, JSON.stringify(added).slice(0, 500));
+}
 const review = site('review', dir); expect('nothing to fix', review.toFix === 0, JSON.stringify([...(review.content || []), ...(review.layout || [])]).slice(0, 2500));
 expect('with the fonts of the look', !(review.content || []).some((x) => x.where === 'fonts'), JSON.stringify(review.content)); expect('light enough for a phone', /KB$/.test(review.pages?.[0]?.firstLoad || ''), review.pages?.[0]?.firstLoad); keep(review.pictures, 'review');
 const looks = site('looks', dir); expect('three looks to choose from', looks.looks?.length === 3, JSON.stringify(looks).slice(0, 300)); keep(looks.pictures, 'looks');

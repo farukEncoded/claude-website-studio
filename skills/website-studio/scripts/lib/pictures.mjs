@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { UserError, printResult } from './util.mjs';
+import { UserError, dropFolder, printResult } from './util.mjs';
 import { h } from './text.mjs';
 import { serve } from './serve.mjs';
 import { withBrowser } from './browser.mjs';
@@ -31,7 +31,7 @@ export async function compose(browser, columns, file, { gap = 20, dark = false, 
   fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:${gap}px;display:inline-flex;gap:${gap}px;align-items:flex-start;background:${dark ? '#26282c' : '#c9ccd1'};font:600 17px/1.3 system-ui,"Segoe UI",sans-serif;color:${dark ? '#fff' : '#16181c'}}h2{font:inherit;margin:0 0 10px}img{display:block;margin-bottom:${gap}px;box-shadow:0 1px 5px rgb(0 0 0/.35)}section{flex:none}</style>${body}`);
   const s = await serve(dir); const width = columns.reduce((a, c) => a + Math.max(...c.items.map((i) => i.w)) + gap, gap);
   const page = await browser.page({ width: Math.ceil(width), height: 800 });
-  try { await page.goto(s.url, { quiet: 0 }); await page.loadAll(); fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true }); const tall = await page.evaluate(() => Math.ceil(document.body.getBoundingClientRect().height)); fs.writeFileSync(file, await page.screenshot({ clip: { x: 0, y: 0, width: Math.ceil(width), height: Math.min(14000, Math.max(120, tall)) } })); } finally { await page.close(); await s.close(); fs.rmSync(dir, { recursive: true, force: true }); }
+  try { await page.goto(s.url, { quiet: 0 }); await page.loadAll(); fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true }); const tall = await page.evaluate(() => Math.ceil(document.body.getBoundingClientRect().height)); fs.writeFileSync(file, await page.screenshot({ clip: { x: 0, y: 0, width: Math.ceil(width), height: Math.min(14000, Math.max(120, tall)) } })); } finally { await page.close(); await s.close(); dropFolder(dir); }
   return file;
 }
 
@@ -72,7 +72,7 @@ export async function looksSheet(browser, dir, ids, file, { page = 'index', acce
       } finally { await s.close(); }
     }));
     return await compose(browser, columns, file);
-  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+  } finally { dropFolder(temp); }
 }
 /** The bar at the lower edge of a phone would lie across the middle of a picture of the whole page. */
 const hideBar = (page) => page.evaluate(() => { for (const e of document.querySelectorAll('.bar')) e.style.position = 'static'; });

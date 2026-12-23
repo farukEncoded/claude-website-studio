@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { IS_WIN, IS_MAC, UserError, isDir, isFile, studioHome, which } from './util.mjs';
+import { IS_WIN, IS_MAC, UserError, dropFolder, isDir, isFile, studioHome, which } from './util.mjs';
 import { readConfig } from './config.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -152,11 +152,9 @@ async function start(bin, extra) {
     await wait(40);
   }
   try { child.kill(); } catch { /* gone */ }
-  dropProfile(profile);
+  dropFolder(profile);
   throw new Error(log.trim().split('\n').slice(-3).join(' ') || 'it did not start');
 }
-
-function dropProfile(dir) { for (let i = 0; i < 3; i++) { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4, retryDelay: 120 }); return; } catch { /* still closing: a leftover temp folder is harmless */ } } }
 
 /** Start a browser in the background. Always call `close()`; `withBrowser` does it for you. */
 export async function launch() {
@@ -188,7 +186,7 @@ export async function launch() {
       await within(ended, 2500);
       try { s.child.kill(); } catch { /* gone */ }
       try { ws.close(); } catch { /* gone */ }
-      dropProfile(s.profile);
+      dropFolder(s.profile);
     },
   };
 }

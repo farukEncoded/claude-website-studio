@@ -2,7 +2,7 @@
 // for Testing) into the folder of this skill: no installer, no administrator, removed by deleting that folder.
 import fs from 'node:fs';
 import path from 'node:path';
-import { UserError, printResult, say, studioHome } from './util.mjs';
+import { UserError, dropFolder, printResult, putInPlace, say, studioHome } from './util.mjs';
 import { findBrowser, withBrowser } from './browser.mjs';
 import { clearDoctorCache, doctorReport } from './doctor.mjs';
 import { unzipTo } from './zip.mjs';
@@ -18,7 +18,7 @@ async function getBrowser() {
   say(`> Getting Chrome headless shell ${version} for ${name}...`); const r = await fetch(hit.url, { signal: AbortSignal.timeout(600000) }); if (!r.ok) throw new UserError(`The browser could not be fetched (HTTP ${r.status}).`, 'Try again later.');
   const size = Number(r.headers.get('content-length')) || 0; const parts = []; let got = 0; let shown = 0; for await (const c of r.body) { parts.push(c); got += c.length; if (size && got / size >= shown + 0.25) { shown = Math.floor((got / size) * 4) / 4; say(`  ${Math.round(shown * 100)} % of ${Math.round(size / 1e6)} MB`); } }
   if (size && got !== size) throw new UserError('The download stopped early.', 'Run the same command again.');
-  const home = path.join(studioHome(), 'browser'); const temp = `${home}.new`; fs.rmSync(temp, { recursive: true, force: true }); unzipTo(Buffer.concat(parts), path.join(temp, version)); fs.rmSync(home, { recursive: true, force: true }); fs.renameSync(temp, home); return { version, dir: home, megabytes: Math.round(got / 1e6) };
+  const home = path.join(studioHome(), 'browser'); const temp = `${home}.new`; dropFolder(temp, { must: true }); unzipTo(Buffer.concat(parts), path.join(temp, version)); dropFolder(home, { must: true }); putInPlace(temp, home); return { version, dir: home, megabytes: Math.round(got / 1e6) };
 }
 
 export async function cmdSetup(args) {

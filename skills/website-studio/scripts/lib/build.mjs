@@ -9,6 +9,7 @@ import { baseCss, getLook, lookCss, palette, paletteCss } from './looks.mjs';
 import { siteFonts } from './webfonts.mjs';
 import { headingStyle } from './standins.mjs';
 import { WIDTHS, brightness, fileInfo, photoName, resizeAll } from './images.mjs';
+import { cleaned } from './hidden.mjs';
 import { hasWords, isRtl, langInfo, linker, prepare, projectDir, readSite, siteFile, siteTexts, uiWords } from './content.mjs';
 import { findBrowser, launch } from './browser.mjs';
 import { SKILL_DIR } from './util.mjs';
@@ -141,11 +142,13 @@ export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId =
   // ---- write ----
   const made = new Set(); const put = (rel, data) => { const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); if (!isFile(f) || !fs.readFileSync(f).equals(Buffer.from(data))) fs.writeFileSync(f, data); made.add(rel); };
   const copy = (rel, from) => { const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); const a = isFile(f) ? fs.statSync(f) : null; const b = fs.statSync(from); if (!a || a.size !== b.size || a.mtimeMs < b.mtimeMs) fs.copyFileSync(from, f); made.add(rel); };
+  // The person's own files go in without hidden data. The copy gets the time of the original, so only what is new is written.
+  const bringIn = (rel, from) => { made.add(rel); const f = path.join(out, rel); const b = fs.statSync(from); if (isFile(f) && Math.abs(fs.statSync(f).mtimeMs - b.mtimeMs) < 5) return; fs.mkdirSync(path.dirname(f), { recursive: true }); if (b.size > 1e9) fs.copyFileSync(from, f); else fs.writeFileSync(f, cleaned(from, fs.readFileSync(from))); fs.utimesSync(f, b.atime, b.mtime); };
   for (const p of pages) { p.html = finish(p); put(p.file, p.html); }
   put('assets/site.css', sheet); put('assets/site.js', small(js.replace(/^\/\/.*\n/gm, ''))); put('assets/icon.svg', iconSvg(site, colors)); put('.nojekyll', '');
   for (const [name, from] of fontFiles) copy(`assets/fonts/${name}`, from);
   if (families.size) put('assets/fonts/LICENCES.txt', `${[...families].map((f) => `${f}: https://fonts.google.com/specimen/${f.replace(/ /g, '+')}/license`).join('\n')}\nAll fonts are open source (SIL Open Font License or Apache License).\n`);
-  for (const [rel, from] of copies) copy(rel, from);
+  for (const [rel, from] of copies) bringIn(rel, from);
   if (!light) {
     put('robots.txt', `User-agent: *\nAllow: /\n${site.url ? `Sitemap: ${site.url}sitemap.xml\n` : ''}`);
     if (site.url) put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter((p) => p.slug !== '404' && !site.pages.find((x) => x.slug === p.slug)?.private).map((p) => `<url><loc>${h(site.url + p.file.replace(/(^|\/)index\.html$/, '$1'))}</loc></url>`).join('\n')}\n</urlset>\n`);
@@ -182,7 +185,7 @@ export async function buildSite(dir, { out = path.join(dir, OUT), look: lookId =
   const manifest = path.join(out === path.join(dir, OUT) ? path.join(dir, '.studio') : out, 'built.json'); const before = readJson(manifest, { files: [] });
   for (const f of before.files) if (!made.has(f)) { try { fs.rmSync(path.join(out, f)); } catch { /* already gone */ } }
   if (out === path.join(dir, OUT)) writeJson(manifest, { builtAt: new Date().toISOString(), files: [...made].sort() });
-  for (const f of ['assets/img', 'assets/fonts', 'files', 'photos', ...langs]) { const d = path.join(out, f); if (isDir(d) && !fs.readdirSync(d).length) fs.rmdirSync(d); }
+  for (const f of ['assets/img', 'assets/fonts', 'files', 'photos', ...langs]) { const d = path.join(out, f); if (isDir(d) && !fs.readdirSync(d).length) { try { fs.rmdirSync(d); } catch { /* held for a moment: an empty folder harms nobody */ } } }
   const order = { error: 0, warning: 1 }; problems.sort((a, b) => order[a.level] - order[b.level]);
   return { dir, out, look: look.id, accent: colors.accent, languages: langs, pages: pages.filter((p) => p.slug !== '404').map(({ file, lang, title, slug }) => ({ file, lang, title, slug })), problems, missingWords, seconds: Math.round((Date.now() - started) / 100) / 10, site, colors, texts: siteTexts(site) };
 }

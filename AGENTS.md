@@ -13,7 +13,7 @@ https://farukencoded.github.io/claude-website-studio/.
 - `skills/website-studio/styles/` — `base.css` (structure, shared by all) and `looks/<id>.css` (composition of each look).
 - `skills/website-studio/scripts/site.mjs` — zero-dependency Node CLI; commands live in `scripts/lib/`.
 - `skills/website-studio/version.json` — version and repo; the same version stands in `plugin.json` and `CHANGELOG.md`.
-- `skills/website-studio/scripts/bootstrap.{ps1,sh}` — installs Node 22 if needed, then runs `site.mjs setup`.
+- `skills/website-studio/scripts/bootstrap.{ps1,sh}` — gets a private Node.js if needed, then runs `site.mjs setup`.
 - `install.{ps1,sh}` — one-line installer. `.claude-plugin/` — the repo is a one-plugin Claude Code marketplace.
 - `examples/` — ten made-up sample sites (`site.json` and photos; their `docs/` is built, never committed).
 - `showcase/` — source of the public site, itself a website-studio project with own sections (`custom/`, `custom.css`).

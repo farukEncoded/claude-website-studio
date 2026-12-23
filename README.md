@@ -142,7 +142,8 @@ You see the plan first. No account and no key are needed to make a site. Setting
 
 **What leaves your computer:** to build a site it fetches the fonts of its look from Google Fonts, once, and stores them in
 the site; search words for free photos go to Openverse and Wikimedia Commons; once a day it asks GitHub for the newest
-version number. Your website goes online only when you say yes to the plan it shows you.
+version number. Your website goes online only when you say yes to the plan it shows you. Photos, films and drawings go in
+without what phones and programs hide in them: the place, the camera, names and notes.
 
 ## Hosting
 

@@ -10,7 +10,7 @@ First release.
 - Checks every page on phone, tablet and computer by measuring it, with a fix for each finding. Works on any site or app, also on this computer.
 - Small changes in seconds, with undo and a picture of what changed.
 - 31 languages, right to left included, with a language switch and fonts that know the script.
-- Free photos with their credit line; photos of your own lose hidden data such as the place where they were taken.
+- Free photos with their credit line; photos, films and drawings of your own lose hidden data such as the place where they were made.
 - Publishes on GitHub Pages after your yes, with your own domain if you have one; or packs a ZIP for any web host.
 - Never invents prices, reviews or numbers: what nobody confirmed is listed before publishing.
 - Tells you when a new version is out; "update", "later", "skip", "download it fresh" and "go back" all work.

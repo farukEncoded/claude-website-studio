@@ -2,13 +2,13 @@
 // Without --yes it only says what would happen. It never overwrites a repository it did not make, and never forces.
 import fs from 'node:fs';
 import path from 'node:path';
-import { UserError, expandHome, isDir, isFile, printResult, readJson, runCapture, say, slugify, writeJson, writeText } from './util.mjs';
+import { UserError, dropFolder, expandHome, isDir, isFile, printResult, readJson, runCapture, say, slugify, writeJson, writeText } from './util.mjs';
 import { buildSite, problemLines } from './build.mjs';
 import { projectDir, readSite, writeSite } from './content.mjs';
 import { remember } from './revise.mjs';
 import { git, github } from './tools.mjs';
 import { filesIn } from './zip.mjs';
-import { withoutHiddenData } from './images.mjs';
+import { cleaned } from './hidden.mjs';
 
 const MARK = '.website-studio.json';
 const POLICY = 'https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits';
@@ -18,8 +18,8 @@ const SECRET = [[/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'a private key'], [/\bAKI
 export function secretsIn(files) { const out = []; for (const f of files) { if (/(^|\/)\.env(\.|$)/.test(f.name)) { out.push({ file: f.name, what: 'a file for passwords' }); continue; } if (!/\.(html?|css|js|json|txt|md|xml|svg|csv|yml|yaml)$/i.test(f.name) || f.data.length > 4e6) continue; const t = f.data.toString('utf8'); for (const [r, what] of SECRET) if (r.test(t)) out.push({ file: f.name, what }); } return out; }
 const size = (files) => { const n = files.reduce((a, f) => a + f.data.length, 0); return n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.ceil(n / 1000)} KB`; };
 const NOT_SOURCE = (name) => /^(\.studio|\.git|node_modules)(\/|$)|^FACTS\.md$|(^|\/)\.env/i.test(name);
-/** Copies without place and camera data; other files as they are. */
-const clean = (f) => { if (!/\.(jpe?g|png|webp)$/i.test(f.name)) return f; try { return { ...f, data: withoutHiddenData(f.data) }; } catch { return f; } };
+/** Photos, drawings and films without place and camera data; other files as they are. */
+const clean = (f) => ({ ...f, data: cleaned(f.name, f.data) });
 
 const addressOf = (owner, repo) => (repo.toLowerCase() === `${owner.toLowerCase()}.github.io` ? `https://${owner.toLowerCase()}.github.io/` : `https://${owner.toLowerCase()}.github.io/${repo}/`);
 const cleanDomain = (d) => { const x = String(d).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''); if (!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(x)) throw new UserError(`"${d}" is not a domain.`, 'Write it like www.example.com'); return x; };
@@ -57,7 +57,7 @@ async function toGithub(dir, args) {
   const notes = [`GitHub Pages is free, but not for websites whose main purpose is selling online (shops, payments): ${POLICY}. For those use --to zip and another host.`]; if (domain) notes.push(...dnsHelp(domain, owner)); if (site.sample) notes.push('This project is marked as a made-up sample ("sample": true): search engines are asked not to list it. For a real business take that line out of site.json first.'); if (site.pages?.some((p) => p.private)) notes.push('Pages marked private stay out of search engines, but anyone with the address can open them.');
   if (!args.yes) return { ok: true, url, repo: full, exists, plan, notes, next: 'Nothing is online yet. Show the person this plan and the address, and run it again with --yes after their yes.' };
 
-  const work = path.join(dir, '.studio', 'publish', repo); fs.rmSync(work, { recursive: true, force: true }); fs.mkdirSync(work, { recursive: true });
+  const work = path.join(dir, '.studio', 'publish', repo); dropFolder(work, { must: true }); fs.mkdirSync(work, { recursive: true });
   const helper = `!"${gh.bin.replace(/\\/g, '/')}" auth git-credential`; const id = call('api', 'user', '--jq', '.id').stdout.trim(); const remote = `https://github.com/${full}.git`;
   const run = (...a) => { const r = runCapture(g, ['-C', work, '-c', 'credential.helper=', '-c', `credential.helper=${helper}`, '-c', 'core.autocrlf=false', '-c', 'core.longpaths=true', '-c', 'commit.gpgsign=false', '-c', `user.name=${gh.user}`, '-c', `user.email=${id}+${gh.user}@users.noreply.github.com`, ...a], { timeout: 300000 }); if (r.code) throw new UserError(`git ${a[0]} did not work: ${(r.stderr || r.stdout).trim().split('\n').slice(-3).join(' ').slice(0, 300)}`, 'Nothing was changed by force. Try again, or publish with --to zip.'); return r.stdout; };
   if (!exists) { say(`> Making the repository ${full}...`); const r = call('repo', 'create', full, '--public', '--description', `Website: ${site.name}`.slice(0, 300), '--homepage', url); if (r.code) throw new UserError(`The repository could not be made (${(r.stderr || r.stdout).trim().slice(0, 200)}).`, 'Choose another name with --repo.'); }
@@ -67,7 +67,7 @@ async function toGithub(dir, args) {
   run('add', '-A', '-f'); const news = run('status', '--porcelain').trim(); if (news) { run('commit', '-q', '-m', exists && !empty ? `Update website: ${String(args.note || new Date().toISOString().slice(0, 10)).slice(0, 80)}` : `Website: ${site.name}`); say(`> Uploading ${size(files)}...`); run('push', '-q', 'origin', 'HEAD:main'); }
   const pages = call('api', `repos/${full}/pages`); const from = source ? '/docs' : '/'; if (pages.code) { const r = call('api', '-X', 'POST', `repos/${full}/pages`, '-f', 'source[branch]=main', '-f', `source[path]=${from}`); if (r.code && !/409|already/i.test(r.stderr + r.stdout)) throw new UserError(`The files are on GitHub, but the website could not be switched on (${(r.stderr || r.stdout).trim().slice(0, 200)}).`, `Open https://github.com/${full}/settings/pages and choose the branch "main" and the folder "${from}".`); } else if (JSON.parse(pages.stdout).source?.path !== from) call('api', '-X', 'PUT', `repos/${full}/pages`, '-f', 'source[branch]=main', '-f', `source[path]=${from}`);
   if (domain) call('api', '-X', 'PUT', `repos/${full}/pages`, '-f', `cname=${domain}`); else if (args.domain === 'none') call('api', '-X', 'PUT', `repos/${full}/pages`, '-F', 'cname=null');
-  const now = readSite(dir); now.publish = { to: 'github', repo: full, url, ...(source ? { source: true } : {}), at: new Date().toISOString().slice(0, 10) }; writeSite(dir, now); remember(dir, `published at ${url}`); fs.rmSync(work, { recursive: true, force: true });
+  const now = readSite(dir); now.publish = { to: 'github', repo: full, url, ...(source ? { source: true } : {}), at: new Date().toISOString().slice(0, 10) }; writeSite(dir, now); remember(dir, `published at ${url}`); dropFolder(work);
   const css = (fs.readFileSync(path.join(built.out, 'index.html'), 'utf8').match(/assets\/site\.css\?\w+/) || ['<title>'])[0]; const title = (fs.readFileSync(path.join(built.out, 'index.html'), 'utf8').match(/<title>[^<]*<\/title>/) || [css])[0]; let state = { online: null };
   if (args.wait !== false) { say(`> Waiting until ${domain ? 'GitHub has' : 'the website is'} ready (usually one minute)...`); state = await live(domain ? addressOf(owner, repo) : url, news ? css : title, Number(args.minutes) || 5); }
   return { ok: state.online !== false || Boolean(domain), url, repo: `https://github.com/${full}`, uploaded: files.length, changed: Boolean(news), online: state.online, notes, next: state.online ? 'Open the address once yourself, then give it to the person.' : state.online === false ? `GitHub is still preparing it. Look again in some minutes: ${url}` : null };

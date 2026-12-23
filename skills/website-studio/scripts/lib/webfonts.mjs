@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isFile, loadPreset, slugify, studioHome } from './util.mjs';
+import { isFile, loadPreset, putInPlace, slugify, studioHome } from './util.mjs';
 import { ownStandIn, standInCss } from './standins.mjs';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -43,7 +43,7 @@ async function faceFile(face) {
   if (!isFile(file)) {
     const res = await get(face.url); if (!res.ok) throw new Error(`font download failed (${res.status})`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    const tmp = `${file}.${process.pid}.tmp`; fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer())); fs.renameSync(tmp, file);
+    const tmp = `${file}.${process.pid}.tmp`; fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer())); putInPlace(tmp, file);
   }
   return file;
 }
