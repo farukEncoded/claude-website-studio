@@ -95,6 +95,17 @@ jobs:
           node "$HOME/.claude/skills/website-studio/scripts/site.mjs" version --json
           node "$HOME/.claude/skills/website-studio/scripts/site.mjs" update --fresh --yes --json
           node "$HOME/.claude/skills/website-studio/scripts/site.mjs" start --json | head -c 1200
+      - name: The same for two agents (one shared folder with links), then its update
+        env:
+          DISABLE_TELEMETRY: '1'
+        run: |
+          rm -rf "$HOME/.claude/skills" "$HOME/.agents"
+          npx -y skills add "$GITHUB_REPOSITORY" --skill website-studio -g -a claude-code -a codex -y
+          ls -la "$HOME/.claude/skills" "$HOME/.agents/skills"
+          node "$HOME/.claude/skills/website-studio/scripts/site.mjs" version --json | tee version.json
+          grep -q '"installedAs": "npx-skills"' version.json
+          node "$HOME/.claude/skills/website-studio/scripts/site.mjs" update --fresh --yes --json
+          node "$HOME/.claude/skills/website-studio/scripts/site.mjs" version --json
       - name: From GitHub as a Claude Code plugin, then its update
         run: |
           rm -rf "$HOME/.claude" "$HOME/.agents"

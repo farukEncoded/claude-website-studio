@@ -20,6 +20,7 @@
 @media (min-width: 960px) {
   .say { grid-template-columns: minmax(0, 13fr) minmax(0, 11fr); grid-template-rows: auto 1fr; column-gap: clamp(36px, 5vw, 84px); }
   .say .begin { grid-area: 1 / 2 / span 2; align-self: end; }
+  .say .h1 { font-size: min(var(--h1), 5.45vw); }
 }
 .ask { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; }
 .ask header { background: none; border: 0; padding: 10px 10px 0 18px; color: var(--ink); }
