@@ -44,7 +44,7 @@
     {
       "slug": "index",
       "title": "Website Studio: tell Claude what you do, get a website",
-      "description": "Tell Claude what you do and get a finished website. Ten live samples, nine looks, a step-by-step guide and one line to start. Free, with a sister skill for films.",
+      "description": "Tell Claude what you do and get a finished website. Ten live samples, nine looks, a step-by-step guide. Free, with a sister skill for films.",
       "sections": [
         {
           "kind": "custom",
@@ -178,7 +178,7 @@
     {
       "slug": "guide",
       "title": "Guide: install Website Studio and make your first website",
-      "description": "Every step from an empty computer to your first website: open Claude Code, paste one line, choose a look, put it online. With answers for everything that can go wrong while downloading.",
+      "description": "From an empty computer to your first website, step by step: install, use, put it online. With answers for everything that can go wrong while downloading.",
       "sections": [
         {
           "kind": "custom",
