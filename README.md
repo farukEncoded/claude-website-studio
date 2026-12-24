@@ -3,7 +3,7 @@
 Make a website by chatting with Claude. Say what you need, send what you have, pick a look from pictures, and get a finished
 site that works on every phone. Free, open source, made on your own computer.
 
-**[See it: live samples and the same page in nine looks](https://farukencoded.github.io/claude-website-studio/)**
+**[See it: live samples and the same page in nine looks](https://farukencoded.github.io/claude-website-studio/)** · **[The guide: every step, and help when something is in the way](https://farukencoded.github.io/claude-website-studio/guide.html)**
 
 ![Sample websites made with this skill: a bakery, a bar, an ice cream van, a photographer, an electrician and a street run](docs/img/samples.jpg)
 
@@ -170,7 +170,7 @@ Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Changes: [CHANGEL
 
 ## Something not working?
 
-Say "check website studio", or run `node <skill folder>/scripts/site.mjs doctor --fresh`: it names what is missing and the
+The [guide](https://farukencoded.github.io/claude-website-studio/guide.html#help) has an answer for every message we know, with a search. Or say "check website studio", or run `node <skill folder>/scripts/site.mjs doctor --fresh`: it names what is missing and the
 command that fixes it. More in [setup.md](skills/website-studio/references/setup.md).
 
 ## Uninstall
@@ -180,8 +180,8 @@ as well, delete `~/.website-studio`. Your websites in `~/Websites` stay.
 
 ## Also from this project
 
-**[Video Studio](https://github.com/farukEncoded/claude-video-studio)**: the same idea for videos. Ads, intros, photo films,
-captions and clips, made by chatting.
+**[Video Studio](https://farukencoded.github.io/claude-video-studio/)**: the same idea for videos. Ads, intros, photo films, captions and clips, made by chatting. Its page
+shows the same street by night, with ten films. ([On GitHub](https://github.com/farukEncoded/claude-video-studio))
 
 ## Credits and licence
 

@@ -82,10 +82,12 @@ export async function siteFonts({ fonts, kind = 'sans', texts, own = {}, standIn
   // Alphabets the look's fonts do not have: a matching font for each, only where it is needed.
   const extra = { head: [], body: [] }; const forScript = { head: {}, body: {} }; const front = { head: [], body: [] }; const by = loadPreset('languages').scripts; const flavour = kind === 'serif' ? 'serif' : 'sans';
   // Latin letters a font lacks (Vietnamese, for example): another font for the whole text, never two in one word.
+  // A single name in an otherwise English page is no reason for that: then only the missing letters come from the other font.
+  const shown = (list) => { const s = new Set(list); let n = 0; for (const t of texts) for (const c of t) if (s.has(c.codePointAt(0))) n += 1; return n; };
   const latin = letters.filter((c) => /\p{Script=Latin}/u.test(String.fromCodePoint(c)));
   for (const role of ['head', 'body']) {
-    const got = have.get(role === 'head' ? head : body); if (!got || latin.every((c) => got.has(c))) continue;
-    const name = by.latin[flavour][role]; front[role].push(name); if (!have.has(name)) await take([`${name}:wght@400..700`, `${name}:wght@400;500;600;700`, name], used);
+    const got = have.get(role === 'head' ? head : body); const lacks = got ? latin.filter((c) => !got.has(c)) : []; if (!lacks.length) continue;
+    const few = shown(lacks) < 0.01 * shown(latin); const name = by.latin[flavour][role]; (few ? extra : front)[role].push(name); if (!have.has(name)) await take([`${name}:wght@400..700`, `${name}:wght@400;500;600;700`, name], few ? lacks : used);
   }
   for (const [script, key] of Object.entries(SCRIPTS)) {
     const re = new RegExp(`\\p{Script=${script}}`, 'u'); const mine = letters.filter((c) => re.test(String.fromCodePoint(c))); if (!mine.length || !by[key]) continue;

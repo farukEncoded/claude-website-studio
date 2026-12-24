@@ -15,5 +15,7 @@ Thumbs.db
 _site/
 examples/*/docs/
 tests/out/
-showcase/photos/
+showcase/photos/*
+!showcase/photos/night.jpg
+!showcase/photos/g-*.jpg
 showcase/docs/

@@ -5,6 +5,7 @@ answer its questions:
 
 > Install the website-studio skill from https://github.com/farukEncoded/claude-website-studio and start it.
 
+Every step with pictures, and what to do when something is in the way: [the guide](https://farukencoded.github.io/claude-website-studio/guide.html).
 Prefer to do it yourself? The [README](README.md#install) has every other way.
 
 ---
@@ -78,4 +79,5 @@ them three things, in one line each:
 ### If something goes wrong
 
 Say what happened in one line, then try the fix the command prints (`fix`). Still stuck: `references/setup.md` → Trouble.
+The same help for people, with a search: https://farukencoded.github.io/claude-website-studio/guide.html#help.
 Never leave them with half an install and no word about it.

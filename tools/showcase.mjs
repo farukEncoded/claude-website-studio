@@ -36,7 +36,7 @@ await withBrowser(async (browser) => {
 
   // The showcase itself. Its picture for shared links is the headline and the street of the page, so it is built twice.
   await buildSite(showcase, { out, browser, light: true }); const p = await browser.page({ width: 1200, height: 630 }); await p.goto(`${site.url}index.html`);
-  await p.evaluate(() => { document.head.insertAdjacentHTML('beforeend', '<style>.top nav, .top .btn, .top button, .say .ld, .begin, .lb2:not(.in-h) { display: none !important } .top { position: static !important } #street > .in { padding-top: 14px !important } .say { grid-template-columns: 1fr !important } .say .h1 { font-size: 79px; max-width: none } .quay { margin-top: 18px }</style>'); }); await p.loadAll(); fs.writeFileSync(path.join(photos, 'share.png'), await p.screenshot()); await p.close();
+  await p.evaluate(() => { document.head.insertAdjacentHTML('beforeend', '<style>.note-bar, .top nav, .top .btn, .top button, .say .ld, .begin, .lb2:not(.in-h) { display: none !important } .top { position: static !important } #street > .in { padding-top: 14px !important } .say { grid-template-columns: 1fr !important } .say .h1 { font-size: 79px; max-width: none } .quay { margin-top: 18px }</style>'); }); await p.loadAll(); fs.writeFileSync(path.join(photos, 'share.png'), await p.screenshot()); await p.close();
   const r = made('showcase', await buildSite(showcase, { out, browser })); for (const p of r.pages) if (p.slug !== '404') pages.push(p.file); say(`> showcase built (${since()})`);
 
   if (readme) {

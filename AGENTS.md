@@ -3,8 +3,8 @@
 ## Purpose
 Open-source agent skill (`website-studio`) that turns Claude Code (or any skills-capable agent) into a guided website
 studio: new sites, better versions of old sites, design passes on existing apps, small changes, and publishing.
-Sister project of `claude-video-studio`; the public showcase site for both is made here (`showcase/`) and lives at
-https://farukencoded.github.io/claude-website-studio/.
+Sister project of `claude-video-studio`. The two public pages are a pair, the same street by day and by night, and link to each
+other: https://farukencoded.github.io/claude-website-studio/ (made here, `showcase/`) and …/claude-video-studio/ (there, `site/`).
 
 ## Layout
 - `INSTALL.md` — how Claude installs it for someone and guides the first site. `README.md` opens with the line to paste.
@@ -20,13 +20,16 @@ https://farukencoded.github.io/claude-website-studio/.
 - `tests/` — `node --test` unit and browser tests; `tests/real/first-site.mjs` makes a real site with an installed skill,
   `tests/real/all-looks.mjs` checks every look on a page with every kind of section, `tests/real/cloud/` is a stand-in for
   Claude's cloud (Docker, a filtering proxy).
-- `tools/` — `pack.mjs` (release ZIP), `showcase.mjs` (samples, all looks, pictures and showcase into `_site/`), `stand-ins.mjs`.
+- `tools/` — `pack.mjs` (release ZIP), `showcase.mjs` (samples, all looks, pictures and showcase into `_site/`), `stand-ins.mjs`,
+  `guide/` (the one source of the guide page for both skills: words, styles, and the program that writes it).
 - `.github/workflows/` — `ci.yml` (tests on 3 systems), `real-site.yml` (installer and a real site on clean machines),
   `pages.yml` (builds and publishes `_site/`), `cloud.yml` (the stand-in for the cloud), `release.yml` (tag `vX.Y.Z` → release with `website-studio.zip`).
 
 ## Commands
 - Tests: `node --test "tests/*.test.mjs"` · every look: `node tests/real/all-looks.mjs [look,look]` (about 45 s per look)
 - Public site: `node tools/showcase.mjs _site --check` (`--readme` also renews `docs/img/samples.jpg`)
+- The guide: `node tools/guide/make.mjs website showcase` and `… video ../claude-video-studio/site` after every change of its words
+  or styles; never edit `custom/guide*.html` or its block in `custom.css` by hand
 - Installer dry run: `powershell -File install.ps1 -PlanOnly -NoClaude -Target <dir>` · `bash install.sh --plan --no-claude --target <dir>`
 - Release: raise `version.json`, `plugin.json` and `CHANGELOG.md` together, then tag (see CONTRIBUTING.md)
 - All commands: `node skills/website-studio/scripts/site.mjs help`
@@ -43,6 +46,8 @@ https://farukencoded.github.io/claude-website-studio/.
 - Write for people who have never seen a terminal: plain words in everything they read, no jargon in questions.
 - Never invent facts, reviews, numbers or logos, also not in samples (samples are clearly labelled as made up).
 - Free media: only licences that allow commercial use and changes, always with the credit line.
+- Commits and tags: the committer is a GitHub no-reply address, never a personal one. With `--author` alone git still writes the
+  computer's own identity, so set `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` as well.
 
 ## Roles
 None assigned. Do what the user asks; follow the shared protocol.

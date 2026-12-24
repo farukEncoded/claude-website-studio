@@ -2,7 +2,8 @@
 Active: D-001 separate repo, no shared code · D-002 plain HTML from site.json · D-004 the computer's own browser, no packages ·
 D-005 looks are compositions · D-006 truth and privacy rules · D-007 publish only the finished site · D-008 samples and showcase
 are built by GitHub Actions · D-009 stand-in fonts and measured photo shade · D-010 the showcase is a street made with the skill ·
-D-011 private Node.js first · D-012 no hidden data goes online · D-013 cloud sessions, tested with a stand-in
+D-011 private Node.js first · D-012 no hidden data goes online · D-013 cloud sessions, tested with a stand-in · D-014 two pages, one pair,
+one source for the guide · D-015 a few foreign letters come from a second font
 
 ## D-001 A repo of its own, no shared runtime with video-studio — active
 2026-12-23 · claude-desktop/opus-5.6 · task: T-001
@@ -77,3 +78,15 @@ Decision: files one by one where GitHub's archives are refused (`files.txt`); ne
 addresses and how to allow them; publishing there means `--to folder --out docs`, commit, GitHub Pages from /docs. `tests/real/cloud/` is a
 stand-in (Ubuntu behind a filtering proxy), run by `cloud.yml`. Why: a cloud session may write only to its own repository, and its
 computer is taken away. Not proven in a live session yet.
+
+## D-014 Two pages, one pair, one source for the guide — active
+2026-12-24 · claude-desktop/opus-5.6 · task: T-002 · depends on: D-008, D-010
+Decision: this page is the street by day, the one of Video Studio (`site/` there) the same street by night; tabs, the sun that becomes the moon,
+a section with a picture, the guide and the footer lead from one to the other. `tools/guide/` holds the words and styles of the guide for both
+and writes them into both sites. Why: people who come for a film often need a page, and the other way round; two guides kept by hand would
+drift apart. Rejected: one page for both skills (one link for one job), a third repo for the guide.
+
+## D-015 A few foreign letters come from a second font — active
+2026-12-24 · claude-desktop/opus-5.6 · task: T-002 · depends on: D-009
+Decision: when less than 1 % of the Latin letters shown are missing in the font of the look, only those come from another font, placed behind it;
+otherwise one font that has them all takes over, as before. Why: a single "Nguyễn" changed the letters of a whole English page.

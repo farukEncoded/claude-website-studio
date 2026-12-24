@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 — 2026-12-24
+
+- One name or word from another language ("Nguyễn" on an English page) no longer changes the letters of the whole page: only the missing ones come from a second font.
+- New: a [step-by-step guide](https://farukencoded.github.io/claude-website-studio/guide.html) from an empty computer to a finished website, with an answer for everything that can be in the way.
+- New: the same street by night, with ten films made with the sister skill, [Video Studio](https://farukencoded.github.io/claude-video-studio/).
+- A Git copy that cannot be updated in place says how to get a fresh one.
+
 ## 0.1.0 — 2026-12-24
 
 First release.
